@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Custom orders · {brand}</title>
+    <meta
+      name="description"
+      content="Request a made-to-order crochet or beaded piece — pick your colors, style and charms."
+    />
+    <meta property="og:title" content="Custom orders · Knot &amp; Beads" />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='%23F6C6D3'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23FCE8B8'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23CFE3CE'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main" class="wrap section">
+      <h1 class="page-title reveal">Custom orders</h1>
+      <p class="page-sub reveal delay-60">
+        Made-to-order pieces, stitched just for you. Tell me what you're
+        dreaming of and I'll reply with a quote and timeline.
+      </p>
+
+      <form
+        class="form-card form-card--pad reveal delay-120 mt-32"
+        data-custom-form
+        novalidate
+      >
+        <div class="field">
+          <label for="co-name">Your name</label>
+          <input
+            id="co-name"
+            name="name"
+            type="text"
+            required
+            placeholder="Mia Crochet"
+          />
+          <span class="field__err">Please tell me your name.</span>
+        </div>
+        <div class="field">
+          <label for="co-contact">WhatsApp number</label>
+          <input
+            id="co-contact"
+            name="contact"
+            type="tel"
+            required
+            placeholder="+1 555 010 2030"
+          />
+          <span class="field__err">I need a number to send your quote to.</span>
+        </div>
+        <div class="field">
+          <label for="co-type">Type of piece</label>
+          <select id="co-type" name="type">
+            <option>Keychain</option>
+            <option>Flower</option>
+            <option>Plushie</option>
+            <option>Bag</option>
+            <option>Bracelet</option>
+            <option>Something else entirely</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="co-colors">Colors you love</label>
+          <input
+            id="co-colors"
+            name="colors"
+            type="text"
+            placeholder="e.g. sage green, butter yellow, a bit of pink"
+          />
+        </div>
+        <div class="field">
+          <label for="co-details">Tell me about it</label>
+          <textarea
+            id="co-details"
+            name="details"
+            required
+            placeholder="A bunny plushie in cream and pink for my sister's birthday, holding a tiny carrot..."
+          ></textarea>
+          <span class="field__err"
+            >A sentence or two helps me quote it right.</span
+          >
+        </div>
+        <button class="btn btn--primary btn--lg btn--block" type="submit">
+          Send request via WhatsApp
+        </button>
+        <div class="form-success" data-success role="status">
+          <span data-doodle="check" class="icon-ok"></span>
+          <span
+            >Request ready! WhatsApp should open with your message — press send
+            and I'll get back to you with a quote.</span
+          >
+        </div>
+      </form>
+    </main>
+
+    <script type="module">
+      import { initChrome } from "./js/components.js";
+      import { applyBrand, initReveal } from "./js/ui.js";
+      import { hydrateDoodles } from "./js/doodles.js";
+      import { BRAND } from "./js/config.js";
+      import { submitCustomRequest, friendlyError } from "./src/lib/api.js";
+
+      applyBrand();
+      initChrome();
+      initReveal();
+
+      document
+        .querySelector("[data-custom-form]")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const form = e.target;
+          let ok = true;
+          ["name", "contact", "details"].forEach((n) => {
+            const el = form.querySelector(`[name="${n}"]`);
+            const bad = !el.value.trim();
+            el.closest(".field").classList.toggle("has-err", bad);
+            if (bad) ok = false;
+          });
+          if (!ok) return;
+
+          const btn = form.querySelector('button[type="submit"]');
+          btn.disabled = true;
+          try {
+            // Saved to the database so the request shows in the admin panel…
+            await submitCustomRequest({
+              name: form.elements.name.value.trim(),
+              contact: form.elements.contact.value.trim(),
+              details: form.elements.details.value.trim(),
+            });
+            // …and WhatsApp opens for a quick chat
+            const msg = [
+              `Hi! I'd like to request a custom piece:`,
+              ``,
+              `Name: ${form.elements.name.value.trim()}`,
+              `Type: ${form.elements.type.value}`,
+              `Colors: ${form.elements.colors.value.trim() || "surprise me"}`,
+              ``,
+              `Details: ${form.elements.details.value.trim()}`,
+            ].join("\n");
+            window.open(
+              `https://wa.me/${BRAND.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,
+              "_blank",
+              "noopener",
+            );
+            form.querySelector("[data-success]").classList.add("is-on");
+          } catch (err) {
+            alert(friendlyError(err));
+          } finally {
+            btn.disabled = false;
+          }
+        });
+    </script>
+  </body>
+</html>

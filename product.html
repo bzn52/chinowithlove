@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product · {brand}</title>
+    <meta
+      name="description"
+      content="Handmade crochet and beaded pieces — one of a kind."
+    />
+    <meta property="og:title" content="Handmade piece · Knot &amp; Beads" />
+    <meta
+      property="og:description"
+      content="Handmade crochet and beaded pieces — one of a kind."
+    />
+    <meta property="og:type" content="product" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='%23F6C6D3'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23FCE8B8'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23CFE3CE'/%3E%3C/svg%3E"
+    />
+    <script type="application/ld+json" id="product-jsonld">
+      {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main" class="wrap pdp">
+      <nav class="crumbs col-full" aria-label="Breadcrumb" data-crumbs></nav>
+      <div data-pdp-gallery></div>
+      <div class="pdp__info" data-pdp-info></div>
+    </main>
+
+    <div class="sticky-bar" data-sticky-bar hidden>
+      <span class="sticky-bar__price"
+        ><span data-sticky-price></span><small>incl. handmade love</small></span
+      >
+      <button class="btn btn--primary" type="button" data-add-sticky>
+        Add to cart
+      </button>
+    </div>
+
+    <script type="module">
+      import { initChrome, productCard } from "./js/components.js";
+      import { getProductBySlug, getProducts } from "./src/lib/api.js";
+      import { CATEGORIES } from "./js/store.js";
+      import { addToCart, loadCart } from "./js/cart.js";
+      import {
+        applyBrand,
+        initReveal,
+        hydrateImages,
+        toast,
+        money,
+      } from "./js/ui.js";
+      import { BRAND, CURRENCY } from "./js/config.js";
+
+      applyBrand();
+      initChrome();
+
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => root.querySelectorAll(sel);
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+      const swatchKey = (c) =>
+        String(c)
+          .toLowerCase()
+          .replace(/[^a-z0-9-]/g, "");
+      const isPhoto = (src) => !src.startsWith("data:");
+
+      function setMeta(selector, value) {
+        let el = $(selector);
+        if (!el) {
+          const [, key, val] = selector.match(/\[(\w+)="([^"]+)"\]/);
+          el = document.createElement("meta");
+          el.setAttribute(key, val);
+          document.head.appendChild(el);
+        }
+        el.setAttribute("content", value);
+      }
+
+      const main = $("#main");
+      const slug = new URLSearchParams(location.search).get("slug") || "";
+
+      try {
+        const p = await getProductBySlug(slug);
+        if (!p) {
+          main.innerHTML =
+            '<p class="empty col-full">This piece has flown off the shelf. <a href="shop.html" class="link-accent">Back to the shop</a></p>';
+        } else {
+          render(p);
+          try {
+            renderRelated(await relatedFor(p));
+          } catch {}
+        }
+      } catch (e) {
+        main.innerHTML = `<p class="empty col-full">${esc(e.message)}</p>`;
+      }
+
+      function render(p) {
+        const photos = p.images.filter(isPhoto);
+        const description =
+          p.description ||
+          "Handmade crochet and beaded pieces — one of a kind.";
+        const category = CATEGORIES.find((c) => c.id === p.category);
+        const categoryLabel = category ? category.label : cap(p.category);
+        const multi = p.images.length > 1;
+
+        document.title = `${p.name} · ${BRAND.BRAND_NAME}`;
+        setMeta('meta[name="description"]', description);
+        setMeta('meta[property="og:title"]', `${p.name} · ${BRAND.BRAND_NAME}`);
+        setMeta('meta[property="og:description"]', description);
+        if (photos[0]) {
+          setMeta(
+            'meta[property="og:image"]',
+            new URL(photos[0], location.href).href,
+          );
+        }
+
+        const schema = {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: p.name,
+          description,
+          category: p.category,
+          brand: { "@type": "Brand", name: BRAND.BRAND_NAME },
+          offers: {
+            "@type": "Offer",
+            price: p.price.toFixed(2),
+            priceCurrency: CURRENCY.code,
+            availability:
+              p.stock > 0
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+          },
+        };
+        if (photos.length) schema.image = photos;
+        $("#product-jsonld").textContent = JSON.stringify(schema, null, 2);
+
+        $("[data-crumbs]").innerHTML =
+          `<a href="shop.html">Shop</a><span aria-hidden="true">/</span><a href="shop.html?cat=${encodeURIComponent(p.category)}">${esc(categoryLabel)}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span>`;
+
+        const slides = p.images
+          .map(
+            (src, i) =>
+              `<div class="img-shell"><img src="${esc(src)}" data-fallback="${p.placeholder}" alt="${esc(p.name)}${multi ? `, photo ${i + 1}` : ""}" loading="${i === 0 ? "eager" : "lazy"}" decoding="async"></div>`,
+          )
+          .join("");
+
+        const controls = multi
+          ? `<button class="carousel__nav carousel__nav--prev" type="button" data-nav="-1" aria-label="Previous photo">‹</button>
+             <button class="carousel__nav carousel__nav--next" type="button" data-nav="1" aria-label="Next photo">›</button>
+             <div class="carousel__dots">${p.images.map((_, i) => `<button type="button" aria-label="Photo ${i + 1}" data-dot="${i}"></button>`).join("")}</div>`
+          : "";
+
+        const thumbs = multi
+          ? `<div class="thumbs">${p.images.map((src, i) => `<button type="button" data-thumb="${i}" aria-label="Show photo ${i + 1}"><img src="${esc(src)}" data-fallback="${p.placeholder}" alt="" loading="lazy"></button>`).join("")}</div>`
+          : "";
+
+        $("[data-pdp-gallery]").innerHTML = `
+          <div class="gallery reveal">
+            <div class="carousel">
+              <div class="carousel__track" data-track tabindex="0" aria-label="Product photos">${slides}</div>
+              ${controls}
+            </div>
+            ${thumbs}
+          </div>`;
+
+        const badges = [
+          p.isNew && '<span class="badge badge--new">New</span>',
+          p.stock === 1 && '<span class="badge badge--low">Only 1 left</span>',
+          p.stock === 0 && '<span class="badge badge--oos">Sold out</span>',
+        ]
+          .filter(Boolean)
+          .join("");
+
+        const soldOut = p.stock === 0;
+        const materials = p.materials.length
+          ? `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M5 8l7-5 7 5M3 16l4 5h10l4-5"/></svg><span><strong>Materials:</strong> ${esc(p.materials.join(", "))}</span></li>`
+          : "";
+
+        const info = $("[data-pdp-info]");
+        info.innerHTML = `
+          <div class="card__badges card__badges--static">${badges}</div>
+          <h1>${esc(p.name)}</h1>
+          <p class="pdp__price">${money(p.price)}</p>
+          <p class="pdp__desc">${esc(description).replace(/\n/g, "<br>")}</p>
+
+          <div class="pdp__block">
+            <h3>Color: <span data-color-name>${esc(cap(p.colors[0]))}</span></h3>
+            <div class="pdp__swatches" role="radiogroup" aria-label="Choose a color">
+              ${p.colors.map((c, i) => `<button class="chip chip--color" type="button" data-color-btn role="radio" aria-checked="${i === 0}" aria-label="${esc(cap(c))}" title="${esc(cap(c))}"><span class="swatch swatch--${swatchKey(c)}"></span></button>`).join("")}
+            </div>
+          </div>
+
+          ${
+            p.stock > 1
+              ? `<div class="pdp__block">
+                  <h3>Quantity</h3>
+                  <div class="qty">
+                    <button type="button" data-qty="-1" aria-label="Decrease quantity" disabled>−</button>
+                    <output data-qty-out aria-label="Quantity">1</output>
+                    <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
+                  </div>
+                </div>`
+              : ""
+          }
+
+          <button class="btn btn--primary btn--lg btn--block mt-24" type="button" data-add${soldOut ? " disabled" : ""}>${soldOut ? "Sold out" : "Add to cart"}</button>
+          ${soldOut ? '<p class="pdp__note">This piece has found a home. <a class="link-accent" href="custom.html">Ask for one made just for you</a></p>' : ""}
+
+          <ul class="pdp__meta">
+            ${materials}
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span><strong>Care:</strong> ${esc(p.care || "spot-clean gently, keep away from curious cats and washing machines")}</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10h18M3 6h18v12H3zM7 22v-2M17 22v-2"/></svg><span><strong>Shipping:</strong> see the <a href="index.html#faq" class="link-accent">FAQ</a> — usually ships in 3–5 days</span></li>
+          </ul>`;
+
+        const bar = $("[data-sticky-bar]");
+        bar.hidden = false;
+        $("[data-sticky-price]", bar).textContent = money(p.price);
+        const stickyBtn = $("[data-add-sticky]", bar);
+        stickyBtn.disabled = soldOut;
+        stickyBtn.textContent = soldOut ? "Sold out" : "Add to cart";
+
+        setupGallery(p);
+
+        let chosenColor = p.colors[0];
+        let qty = 1;
+
+        $$("[data-color-btn]", info).forEach((btn, i, all) => {
+          btn.addEventListener("click", () => {
+            chosenColor = p.colors[i];
+            all.forEach((b) =>
+              b.setAttribute("aria-checked", String(b === btn)),
+            );
+            $("[data-color-name]", info).textContent = cap(chosenColor);
+          });
+        });
+
+        function setQty(n) {
+          qty = Math.max(1, Math.min(p.stock, n));
+          const out = $("[data-qty-out]", info);
+          if (!out) return;
+          out.textContent = qty;
+          $('[data-qty="-1"]', info).disabled = qty <= 1;
+          $('[data-qty="1"]', info).disabled = qty >= p.stock;
+        }
+
+        $$("[data-qty]", info).forEach((btn) =>
+          btn.addEventListener("click", () =>
+            setQty(qty + Number(btn.dataset.qty)),
+          ),
+        );
+
+        function add() {
+          if (soldOut) return;
+          const line = loadCart().find((l) => String(l.id) === String(p.id));
+          const room = p.stock - (line ? line.qty : 0);
+          if (room <= 0) {
+            toast("Every one we have is already in your basket");
+            return;
+          }
+          const n = Math.min(qty, room);
+          addToCart(p.id, n, p.stock, chosenColor);
+          toast(
+            n < qty
+              ? `Added ${n} — that's all the stock we have`
+              : `${n > 1 ? `${n}× ` : ""}${p.name} added to your basket`,
+          );
+          setQty(1);
+          [stickyBtn, $("[data-add]", info)].forEach((b) => {
+            b.classList.remove("is-bounce");
+            void b.offsetWidth;
+            b.classList.add("is-bounce");
+          });
+        }
+
+        stickyBtn.addEventListener("click", add);
+        $("[data-add]", info).addEventListener("click", add);
+
+        hydrateImages();
+        initReveal();
+      }
+
+      function setupGallery(p) {
+        const track = $("[data-track]");
+        const count = p.images.length;
+        if (count < 2) return;
+        let current = 0;
+
+        const mark = (i) => {
+          current = i;
+          $$("[data-dot]").forEach((d, j) => {
+            d.classList.toggle("is-active", j === i);
+            d.setAttribute("aria-current", String(j === i));
+          });
+          $$("[data-thumb]").forEach((t, j) =>
+            t.classList.toggle("is-active", j === i),
+          );
+          $('[data-nav="-1"]').disabled = i === 0;
+          $('[data-nav="1"]').disabled = i === count - 1;
+        };
+
+        const show = (i) =>
+          track.scrollTo({
+            left: track.clientWidth * Math.max(0, Math.min(count - 1, i)),
+            behavior: "smooth",
+          });
+
+        mark(0);
+
+        track.addEventListener(
+          "scroll",
+          () => {
+            const i = Math.round(track.scrollLeft / track.clientWidth);
+            if (i !== current) mark(i);
+          },
+          { passive: true },
+        );
+
+        track.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            show(current - 1);
+          }
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            show(current + 1);
+          }
+        });
+
+        $("[data-pdp-gallery]").addEventListener("click", (e) => {
+          const el = e.target.closest("[data-nav],[data-dot],[data-thumb]");
+          if (!el) return;
+          if (el.dataset.nav) show(current + Number(el.dataset.nav));
+          else show(Number(el.dataset.dot ?? el.dataset.thumb));
+        });
+      }
+
+      async function relatedFor(p) {
+        const list = await getProducts({ category: p.category });
+        return list
+          .filter((x) => x.id !== p.id)
+          .sort((a, b) => (b.stock > 0) - (a.stock > 0))
+          .slice(0, 4);
+      }
+
+      function renderRelated(related) {
+        if (!related.length) return;
+        const wrap = document.createElement("div");
+        wrap.className = "col-full";
+        wrap.innerHTML = `<hr class="stitch-divider" /><div class="section__head mt-32"><h2>You might also like</h2><a class="link-more" href="shop.html">See all</a></div>
+        <div class="grid-products">${related.map((r, i) => productCard(r, { delay: i * 60 })).join("")}</div>`;
+        main.appendChild(wrap);
+        hydrateImages();
+        initReveal(wrap);
+      }
+    </script>
+  </body>
+</html>

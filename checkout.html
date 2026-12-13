@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout · {brand}</title>
+    <meta
+      name="description"
+      content="Review your basket and place your order."
+    />
+    <meta property="og:title" content="Checkout · Knot &amp; Beads" />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='%23F6C6D3'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23FCE8B8'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23CFE3CE'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main" class="wrap section">
+      <h1 class="page-title reveal">Checkout</h1>
+      <p class="page-sub reveal delay-60">
+        Almost yours! Fill in your details and choose how you'd like to order.
+      </p>
+
+      <div class="checkout">
+        <form class="reveal delay-120" data-checkout-form novalidate>
+          <fieldset class="fieldset-plain">
+            <legend><h2 class="mb-16">Your details</h2></legend>
+            <div class="field">
+              <label for="name">Name</label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                placeholder="Mia Crochet"
+              />
+              <span class="field__err">Please tell us your name.</span>
+            </div>
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                required
+                placeholder="+1 555 010 2030"
+              />
+              <span class="field__err"
+                >We need a phone number to confirm your order.</span
+              >
+            </div>
+            <div class="field">
+              <label for="address">Shipping address</label>
+              <textarea
+                id="address"
+                name="address"
+                required
+                placeholder="Street, number, city, postcode"
+              ></textarea>
+              <span class="field__err">Where should the parcel fly to?</span>
+            </div>
+          </fieldset>
+
+          <div class="honeypot" aria-hidden="true">
+            <label
+              >Leave this empty<input
+                type="text"
+                name="website"
+                tabindex="-1"
+                autocomplete="off"
+            /></label>
+          </div>
+          <div data-pay-options></div>
+
+          <button
+            class="btn btn--primary btn--lg btn--block mt-8"
+            type="submit"
+            data-submit
+          >
+            Place order
+          </button>
+          <p data-success class="msg msg--ok" role="status"></p>
+          <p data-error class="msg msg--error" role="alert"></p>
+        </form>
+
+        <aside class="summary reveal delay-180">
+          <h2>Order summary</h2>
+          <div data-summary-lines></div>
+          <div class="cart-subtotal">
+            <span>Subtotal</span><span data-subtotal></span>
+          </div>
+          <p class="summary__note summary__note--warn" data-block-note hidden>
+            Remove the sold-out pieces to place your order.
+          </p>
+          <p class="summary__note">
+            Shipping is calculated in chat — every parcel is packed by hand.
+          </p>
+          <a class="link-more inline-block mt-12" href="shop.html"
+            >← Keep shopping</a
+          >
+        </aside>
+      </div>
+    </main>
+
+    <script type="module">
+      import {
+        initChrome,
+        updateCartBadges,
+        getLiveProducts,
+        cartLineHtml,
+        cartSubtotal,
+        clampToStock,
+        bindCartControls,
+      } from "./js/components.js";
+      import { loadCart, clearCart } from "./js/cart.js";
+      import { applyBrand, initReveal, money } from "./js/ui.js";
+      import { PAYMENT_METHODS } from "./js/payments.js";
+
+      applyBrand();
+      initChrome();
+      initReveal();
+
+      let chosenMethod = PAYMENT_METHODS[0];
+      let liveById = {};
+      const payWrap = document.querySelector("[data-pay-options]");
+      const errEl = document.querySelector("[data-error]");
+      const okEl = document.querySelector("[data-success]");
+      const submitBtn = document.querySelector("[data-submit]");
+      const linesEl = document.querySelector("[data-summary-lines]");
+      const subtotalEl = document.querySelector("[data-subtotal]");
+      const blockNote = document.querySelector("[data-block-note]");
+      const emptyHtml =
+        '<p class="empty empty--tight">Your basket is empty.<br><a href="shop.html" class="link-accent">Find something lovely</a></p>';
+
+      function showError(msg) {
+        okEl.classList.remove("is-on");
+        errEl.textContent = msg;
+        errEl.classList.add("is-on");
+      }
+
+      payWrap.innerHTML = PAYMENT_METHODS.map(
+        (m, i) => `
+      <label class="pay-option${i === 0 ? " is-selected" : ""}">
+        <input type="radio" name="pay" value="${m.id}" ${i === 0 ? "checked" : ""} />
+        <span>
+          <strong>${m.label}<span class="pay-tag">${m.tag || ""}</span></strong>
+          <small>${m.note}</small>
+        </span>
+      </label>`,
+      ).join("");
+
+      payWrap.querySelectorAll('input[name="pay"]').forEach((input) => {
+        input.addEventListener("change", () => {
+          chosenMethod = PAYMENT_METHODS.find((m) => m.id === input.value);
+          payWrap
+            .querySelectorAll(".pay-option")
+            .forEach((o) =>
+              o.classList.toggle("is-selected", o.contains(input)),
+            );
+        });
+      });
+
+      async function refreshSummary() {
+        const cart = loadCart();
+        if (!cart.length) {
+          liveById = {};
+          renderSummary();
+          return;
+        }
+        try {
+          liveById = await getLiveProducts(cart.map((l) => l.id));
+        } catch (e) {
+          linesEl.innerHTML = `<p class="empty empty--tight">${e.message}</p>`;
+          return;
+        }
+        renderSummary();
+      }
+
+      function renderSummary() {
+        const cart = loadCart();
+        if (!cart.length) {
+          linesEl.innerHTML = emptyHtml;
+          blockNote.hidden = true;
+          submitBtn.disabled = true;
+          subtotalEl.textContent = money(0);
+          updateCartBadges();
+          return;
+        }
+        if (clampToStock(cart, liveById)) return;
+        linesEl.innerHTML = cart
+          .map((l) => cartLineHtml(l, liveById[String(l.id)]))
+          .join("");
+        const soldOut = cart.some(
+          (l) => liveById[String(l.id)] && liveById[String(l.id)].stock <= 0,
+        );
+        blockNote.hidden = !soldOut;
+        submitBtn.disabled = soldOut;
+        subtotalEl.textContent = money(cartSubtotal(cart, liveById));
+        updateCartBadges();
+      }
+
+      bindCartControls(linesEl, () => liveById);
+      document.addEventListener("cart:change", refreshSummary);
+      await refreshSummary();
+
+      document
+        .querySelector("[data-checkout-form]")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          errEl.classList.remove("is-on");
+          okEl.classList.remove("is-on");
+          const form = e.target;
+          let ok = true;
+          ["name", "phone", "address"].forEach((n) => {
+            const field = form.querySelector(`#${n}`).closest(".field");
+            const bad = !form.querySelector(`#${n}`).value.trim();
+            field.classList.toggle("has-err", bad);
+            if (bad) ok = false;
+          });
+          if (!ok) return;
+
+          const cart = loadCart();
+          if (!cart.length) {
+            showError("Your basket is empty.");
+            return;
+          }
+
+          const lines = cart
+            .map((l) => {
+              const p = liveById[String(l.id)];
+              return {
+                id: l.id,
+                name: p ? p.name : "Item",
+                price: p ? p.price : 0,
+                qty: Math.min(l.qty, p ? p.stock : 0),
+                color: l.color || "",
+              };
+            })
+            .filter((l) => l.qty > 0);
+          if (!lines.length) {
+            showError(
+              "Nothing in your basket is available right now — please remove those pieces to continue.",
+            );
+            return;
+          }
+
+          const order = {
+            name: form.elements.name.value.trim(),
+            phone: form.elements.phone.value.trim(),
+            address: form.elements.address.value.trim(),
+            lines,
+            honeypot: form.elements.website.value,
+            subtotal: lines.reduce((s, l) => s + l.price * l.qty, 0),
+          };
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Placing your order…";
+          try {
+            const done = await chosenMethod.submit(order, { error: showError });
+            if (done) {
+              clearCart();
+              form.reset();
+              okEl.textContent =
+                "Order placed! Check WhatsApp — the message has your order id in it.";
+              okEl.classList.add("is-on");
+            }
+          } finally {
+            submitBtn.textContent = "Place order";
+            renderSummary();
+          }
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body class="admin-body">
+    <main id="main" class="admin">
+      <section class="admin-login" data-login-view>
+        <div class="form-card form-card--pad">
+          <h1 class="page-title">Admin sign in</h1>
+          <form data-login-form class="mt-24">
+            <div class="field">
+              <label for="email">Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+              />
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+              />
+            </div>
+            <button class="btn btn--primary btn--block" type="submit">
+              Sign in
+            </button>
+            <p class="msg msg--error" data-login-error role="alert"></p>
+          </form>
+        </div>
+      </section>
+
+      <div data-panel-view hidden>
+        <header class="admin-top">
+          <div class="brand">
+            <svg
+              class="brand__mark"
+              viewBox="0 0 48 48"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="24" cy="24" r="20" fill="#F6C6D3" />
+              <circle cx="24" cy="24" r="12" fill="#FCE8B8" />
+              <circle cx="24" cy="24" r="5" fill="#CFE3CE" />
+            </svg>
+            <span data-admin-brand>Admin</span>
+          </div>
+          <div class="admin-top__right">
+            <span class="muted" data-admin-email></span>
+            <a
+              class="btn btn--ghost btn--sm"
+              href="index.html"
+              target="_blank"
+              rel="noopener"
+              >View shop</a
+            >
+            <button class="btn btn--ghost btn--sm" type="button" data-logout>
+              Log out
+            </button>
+          </div>
+        </header>
+
+        <nav class="admin-tabs" role="tablist" aria-label="Admin sections">
+          <button
+            class="admin-tab"
+            type="button"
+            role="tab"
+            data-tab-btn="dashboard"
+          >
+            Dashboard
+          </button>
+          <button
+            class="admin-tab"
+            type="button"
+            role="tab"
+            data-tab-btn="orders"
+          >
+            Orders <span class="chip__badge" data-badge="orders" hidden></span>
+          </button>
+          <button
+            class="admin-tab"
+            type="button"
+            role="tab"
+            data-tab-btn="products"
+          >
+            Products
+          </button>
+          <button
+            class="admin-tab"
+            type="button"
+            role="tab"
+            data-tab-btn="requests"
+          >
+            Custom requests
+            <span class="chip__badge" data-badge="requests" hidden></span>
+          </button>
+        </nav>
+
+        <section
+          class="admin-section"
+          role="tabpanel"
+          data-tab="dashboard"
+          aria-label="Dashboard"
+        ></section>
+        <section
+          class="admin-section"
+          role="tabpanel"
+          data-tab="orders"
+          aria-label="Orders"
+          hidden
+        ></section>
+        <section
+          class="admin-section"
+          role="tabpanel"
+          data-tab="products"
+          aria-label="Products"
+          hidden
+        ></section>
+        <section
+          class="admin-section"
+          role="tabpanel"
+          data-tab="requests"
+          aria-label="Custom requests"
+          hidden
+        ></section>
+      </div>
+    </main>
+
+    <dialog class="dialog" data-dialog aria-label="Details"></dialog>
+    <dialog
+      class="dialog dialog--small"
+      data-confirm
+      aria-label="Confirm"
+    ></dialog>
+
+    <script type="module" src="/src/admin/app.js"></script>
+  </body>
+</html>

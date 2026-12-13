@@ -1,0 +1,19 @@
+import { createClient } from "@supabase/supabase-js";
+
+const url = import.meta.env.VITE_SUPABASE_URL;
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+if (!url || !key) {
+  // Visible, actionable failure rather than cryptic fetch errors later
+  console.error(
+    "Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY — copy .env.example to .env and fill them in.",
+  );
+}
+
+export const supabase = createClient(
+  url || "https://placeholder.supabase.co",
+  key || "placeholder",
+  {
+    auth: { persistSession: true, autoRefreshToken: true },
+  },
+);

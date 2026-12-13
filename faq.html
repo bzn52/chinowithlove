@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FAQ · {brand}</title>
+    <meta
+      name="description"
+      content="Shipping, care instructions and custom orders — frequently asked questions at Knot &amp; Beads."
+    />
+    <meta property="og:title" content="FAQ · Knot &amp; Beads" />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='%23F6C6D3'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23FCE8B8'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23CFE3CE'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main" class="wrap section">
+      <h1 class="page-title reveal">FAQ</h1>
+      <p class="page-sub reveal delay-60">
+        Shipping, care, and everything in between.
+      </p>
+
+      <div class="faq-list">
+        <details class="faq-item reveal">
+          <summary>How long does shipping take?</summary>
+          <div class="faq-item__body">
+            Orders are packed by hand and shipped within 3–5 days. Local
+            delivery usually lands within a week; international can take 2–3
+            weeks. You'll get a tracking link or a shipping confirmation message
+            as soon as it's on its way.
+          </div>
+        </details>
+        <details class="faq-item reveal delay-50">
+          <summary>How do I care for my crochet pieces?</summary>
+          <div class="faq-item__body">
+            Spot-clean with cool water and a drop of gentle soap, then air-dry
+            flat. Please keep plushies away from washing machines, dryers and
+            very determined pets. Bracelets can handle a splash, but take them
+            off before swimming.
+          </div>
+        </details>
+        <details class="faq-item reveal delay-100">
+          <summary>Can I order a custom piece?</summary>
+          <div class="faq-item__body">
+            Absolutely — custom orders are my favorite kind. Pick your colors,
+            the type of piece, and tell me about sizing or charms on the
+            <a href="custom.html" class="link-accent">custom order page</a>.
+            Made-to-order pieces take 1–2 weeks depending on the queue.
+          </div>
+        </details>
+        <details class="faq-item reveal delay-150">
+          <summary>Why does it say "only 1 left"?</summary>
+          <div class="faq-item__body">
+            Because it's true! Most pieces are one of a kind — once a colorway
+            sells out, it's usually gone for good. If you see something you
+            love, grab it.
+          </div>
+        </details>
+        <details class="faq-item reveal delay-200">
+          <summary>How do I pay?</summary>
+          <div class="faq-item__body">
+            Checkout currently goes through WhatsApp: place your order, and
+            we'll confirm the total and payment details in chat. eSewa and card
+            payments are on the way.
+          </div>
+        </details>
+        <details class="faq-item reveal delay-250">
+          <summary>Do you accept returns?</summary>
+          <div class="faq-item__body">
+            If a piece arrives damaged or not as described, message me within 7
+            days and I'll fix it — repair, replace or refund. Custom pieces
+            can't be returned unless there's a fault, but I'll always work with
+            you to make it right.
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <script type="module">
+      import { initChrome } from "./js/components.js";
+      import { applyBrand, initReveal } from "./js/ui.js";
+      applyBrand();
+      initChrome();
+      initReveal();
+    </script>
+  </body>
+</html>
