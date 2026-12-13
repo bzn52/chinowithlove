@@ -225,7 +225,7 @@ h3 {
   transform: scale(0.96);
 }
 .btn--primary {
-  background: var(--pink-deep);
+  background: var(--pink-ink);
   color: var(--white);
   box-shadow: var(--shadow-sm);
 }
