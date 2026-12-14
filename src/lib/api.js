@@ -1,11 +1,27 @@
-/* Data layer — all product/order/custom-request access through Supabase. */
-
 import { supabase } from "./supabase.js";
 import { productPlaceholder } from "./placeholder.js";
 
-/* ---------- Shaping: DB rows -> the shape the UI already uses ---------- */
+const BUCKET = "product-images";
+const CACHE_KEY = "kb.catalog.v1";
+const CACHE_MAX_AGE = 24 * 60 * 60 * 1000;
 
-function shapeProduct(p, images = [], colors = []) {
+export const isStoredPath = (path) =>
+  Boolean(path) && !/^(\/|https?:|data:)/.test(path);
+
+export const thumbPath = (path) =>
+  isStoredPath(path) && /\.webp$/.test(path) && !/-s\.webp$/.test(path)
+    ? path.replace(/\.webp$/, "-s.webp")
+    : path;
+
+export function imageUrl(path) {
+  if (!path || !String(path).trim()) return "";
+  if (!isStoredPath(path)) return path;
+  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+export const thumbUrl = (path) => imageUrl(thumbPath(path));
+
+function shapeProduct(p, photos = [], colors = []) {
   const placeholder = productPlaceholder({
     name: p.name,
     category: p.category,
@@ -27,48 +43,98 @@ function shapeProduct(p, images = [], colors = []) {
     isNew: p.is_new,
     isActive: p.is_active,
     createdAt: p.created_at,
-    images: images.length ? images : [placeholder],
+    images: photos.length ? photos.map((x) => x.full) : [placeholder],
+    thumbs: photos.length ? photos.map((x) => x.thumb) : [placeholder],
     colors: colors.length ? colors : ["pink"],
-    placeholder, // also used as the fallback if a photo fails to load
+    placeholder,
   };
 }
 
-/* Paths starting with "/" or "http" are used as-is; bare paths are treated
-   as files in the public product-images bucket. */
-export function imageUrl(path) {
-  if (!path || !String(path).trim()) return "";
-  if (path.startsWith("/") || path.startsWith("http")) return path;
-  return supabase.storage.from("product-images").getPublicUrl(path).data
-    .publicUrl;
-}
+const photosOf = (row) =>
+  [...(row.product_images || [])]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((i) => ({ full: imageUrl(i.path), thumb: thumbUrl(i.path) }))
+    .filter((x) => x.full);
 
-const PRODUCT_SELECT = `
+const colorsOf = (row) => (row.product_colors || []).map((c) => c.color_name);
+
+const shapeRows = (rows) =>
+  (rows || []).map((p) => shapeProduct(p, photosOf(p), colorsOf(p)));
+
+const LIST_SELECT = `
+  id, name, slug, category, price, stock, is_new, is_active, created_at,
+  product_images(path, sort_order),
+  product_colors(color_name)
+`;
+
+const FULL_SELECT = `
   id, name, slug, category, price, description, materials, care, stock,
   is_new, is_active, created_at,
   product_images(path, sort_order),
   product_colors(color_name, hex)
 `;
 
-function shapeRows(rows) {
-  return (rows || []).map((p) =>
-    shapeProduct(
-      p,
-      (p.product_images || [])
-        .sort((a, b) => a.sort_order - b.sort_order)
-        .map((i) => imageUrl(i.path))
-        .filter(Boolean),
-      (p.product_colors || []).map((c) => c.color_name),
-    ),
-  );
+const firstPhotoOnly = (query) =>
+  query
+    .order("sort_order", { referencedTable: "product_images" })
+    .limit(1, { referencedTable: "product_images" });
+
+const toCache = (p) => {
+  const { placeholder, ...rest } = p;
+  return {
+    ...rest,
+    images: p.images.filter((i) => i !== placeholder),
+    thumbs: p.thumbs.filter((i) => i !== placeholder),
+  };
+};
+
+const fromCache = (p) => {
+  const placeholder = productPlaceholder({
+    name: p.name,
+    category: p.category,
+    colors: p.colors,
+  });
+  return {
+    ...p,
+    placeholder,
+    images: p.images.length ? p.images : [placeholder],
+    thumbs: p.thumbs.length ? p.thumbs : [placeholder],
+  };
+};
+
+function writeCache(list) {
+  try {
+    localStorage.setItem(
+      CACHE_KEY,
+      JSON.stringify({ at: Date.now(), list: list.map(toCache) }),
+    );
+  } catch {}
 }
 
-/* ---------- Public reads ---------- */
+export function getCachedProducts() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CACHE_KEY));
+    if (!raw || !Array.isArray(raw.list) || Date.now() - raw.at > CACHE_MAX_AGE)
+      return null;
+    return raw.list.map(fromCache);
+  } catch {
+    return null;
+  }
+}
+
+export function clearCatalogCache() {
+  try {
+    localStorage.removeItem(CACHE_KEY);
+  } catch {}
+}
+
+export const sameCatalog = (a, b) =>
+  JSON.stringify(a.map(toCache)) === JSON.stringify(b.map(toCache));
 
 export async function getProducts({ category, color, sort = "new", q } = {}) {
-  let query = supabase
-    .from("products")
-    .select(PRODUCT_SELECT)
-    .eq("is_active", true);
+  let query = firstPhotoOnly(
+    supabase.from("products").select(LIST_SELECT).eq("is_active", true),
+  );
 
   if (category === "crochet" || category === "bracelet")
     query = query.eq("category", category);
@@ -87,47 +153,33 @@ export async function getProducts({ category, color, sort = "new", q } = {}) {
   if (error) throw new Error(friendlyError(error));
 
   let list = shapeRows(data);
-
-  // color filter needs a post-filter (join-based eq filters on child tables
-  // can return duplicates across multiple matching color rows)
   if (color) list = list.filter((p) => p.colors.includes(color));
-
-  // "Newest" = new badge first, then stable by id
   if (sort === "new") list.sort((a, b) => b.isNew - a.isNew || a.id - b.id);
+  if (!category && !color && !q && sort === "new") writeCache(list);
   return list;
 }
 
 export async function getProductBySlug(slug) {
   const { data, error } = await supabase
     .from("products")
-    .select(PRODUCT_SELECT)
+    .select(FULL_SELECT)
     .eq("slug", slug)
     .eq("is_active", true)
     .maybeSingle();
 
   if (error) throw new Error(friendlyError(error));
   if (!data) return null;
-  return shapeProduct(
-    data,
-    (data.product_images || [])
-      .sort((a, b) => a.sort_order - b.sort_order)
-      .map((i) => imageUrl(i.path))
-      .filter(Boolean),
-    (data.product_colors || []).map((c) => c.color_name),
-  );
+  return shapeProduct(data, photosOf(data), colorsOf(data));
 }
 
 export async function getProductsByIds(ids) {
   if (!ids.length) return [];
-  const { data, error } = await supabase
-    .from("products")
-    .select(PRODUCT_SELECT)
-    .in("id", ids);
+  const { data, error } = await firstPhotoOnly(
+    supabase.from("products").select(LIST_SELECT).in("id", ids),
+  );
   if (error) throw new Error(friendlyError(error));
   return shapeRows(data);
 }
-
-/* ---------- Order placement (RPC, one transaction, row locks) ---------- */
 
 export async function placeOrder(payload) {
   const { data, error } = await supabase.rpc("create_order", {
@@ -136,7 +188,7 @@ export async function placeOrder(payload) {
     p_address: payload.address,
     p_notes: payload.notes || "",
     p_payment_method: payload.paymentMethod || "whatsapp",
-    p_items: payload.items, // jsonb array of {id, qty}
+    p_items: payload.items,
     p_honeypot: payload.honeypot || "",
   });
 
@@ -144,8 +196,6 @@ export async function placeOrder(payload) {
   const row = Array.isArray(data) ? data[0] : data;
   return { orderId: row.order_id, total: Number(row.total) };
 }
-
-/* ---------- Custom requests ---------- */
 
 export async function submitCustomRequest(payload) {
   const { data, error } = await supabase
@@ -162,8 +212,6 @@ export async function submitCustomRequest(payload) {
   if (error) throw new Error(friendlyError(error));
   return { requestId: data.id };
 }
-
-/* ---------- Friendly error mapping ---------- */
 
 export function friendlyError(error) {
   const msg = (error && error.message) || String(error);

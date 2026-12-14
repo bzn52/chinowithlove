@@ -77,7 +77,21 @@ export function updateCartBadges(bounce = false) {
     }
   });
 }
-export function productCard(p, { delay = 0 } = {}) {
+export const imgFallback = (p, i = 0) =>
+  [p.images[i] !== p.thumbs[i] ? p.images[i] : null, p.placeholder]
+    .filter(Boolean)
+    .join("|");
+
+export const skeletonCards = (n = 8) =>
+  Array.from(
+    { length: n },
+    () => `<div class="card card--skeleton" aria-hidden="true">
+    <div class="card__media img-shell"></div>
+    <div class="card__body"><span class="skel skel--sm"></span><span class="skel"></span><span class="skel skel--price"></span></div>
+  </div>`,
+  ).join("");
+
+export function productCard(p, { delay = 0, eager = false } = {}) {
   const low = p.stock === 1;
   const oos = p.stock === 0;
   return `
@@ -87,8 +101,7 @@ export function productCard(p, { delay = 0 } = {}) {
         ${p.isNew ? '<span class="badge badge--new">New</span>' : ""}
         ${oos ? '<span class="badge badge--oos">Sold out</span>' : low ? '<span class="badge badge--low">Only 1 left</span>' : ""}
       </div>
-      <img src="${p.images[0]}" data-fallback="${p.placeholder}" alt="${p.name}" loading="lazy" decoding="async"
-        srcset="${p.images[0]} 800w" sizes="(min-width: 960px) 22vw, (min-width: 640px) 30vw, 45vw">
+      <img src="${p.thumbs[0]}" data-fallback="${imgFallback(p)}" alt="${p.name}" loading="${eager ? "eager" : "lazy"}"${eager ? ' fetchpriority="high"' : ""} decoding="async">
     </div>
     <div class="card__body">
       <span class="card__cat">${p.category}</span>
@@ -205,7 +218,7 @@ export function cartLineHtml(line, p) {
     ? `<span class="cart-item__color"> · ${esc(line.color)}</span>`
     : "";
   return `<div class="cart-item">
-    <img src="${p.images[0]}" data-fallback="${p.placeholder}" alt="">
+    <img src="${p.thumbs[0]}" data-fallback="${imgFallback(p)}" alt="">
     <div>
       <div class="cart-item__name">${name}${color}</div>
       <div class="cart-item__price">${money(p.price * line.qty)}${each}${status}</div>

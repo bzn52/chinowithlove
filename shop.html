@@ -17,9 +17,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+      media="print"
+      onload="this.media = 'all'"
     />
+    <noscript
+      ><link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+    /></noscript>
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/styles.css" />
@@ -31,7 +38,11 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <main id="main" class="wrap section">
-      <!-- Category chips on the left, filters button + sort on the right -->
+      <h1 class="page-title reveal">The shop</h1>
+      <p class="page-sub reveal delay-60">
+        Every piece is one of a kind — when it's gone, it's gone.
+      </p>
+
       <div class="toolbar shop-bar reveal delay-120">
         <div
           class="toolbar__row shop-bar__cats"
@@ -121,7 +132,6 @@
       </div>
 
       <div class="shop-layout">
-        <!-- Sidebar on desktop, slide-up sheet on mobile -->
         <aside
           class="shop-filters"
           id="shop-filters"
@@ -219,8 +229,16 @@
     <div class="drawer-scrim" data-filter-scrim aria-hidden="true"></div>
 
     <script type="module">
-      import { initChrome, productCard } from "./js/components.js";
-      import { getProducts } from "./src/lib/api.js";
+      import {
+        initChrome,
+        productCard,
+        skeletonCards,
+      } from "./js/components.js";
+      import {
+        getProducts,
+        getCachedProducts,
+        sameCatalog,
+      } from "./src/lib/api.js";
       import { CATEGORIES, COLOR_MAP } from "./js/store.js";
       import {
         applyBrand,
@@ -267,7 +285,6 @@
 
       let all = [];
 
-      // Filter state, read from the URL so links like ?cat=crochet&color=pink work
       const params = new URLSearchParams(location.search);
       const state = {
         cat: CATEGORIES.some((c) => c.id === params.get("cat"))
@@ -285,8 +302,6 @@
           : "new",
       };
 
-      /* ---------- Build the controls from the loaded products ---------- */
-
       function buildCategories() {
         const items = [{ id: "all", label: "All" }, ...CATEGORIES];
         $("[data-cats]").innerHTML = items
@@ -301,7 +316,6 @@
       }
 
       function buildColors() {
-        // Only offer colors that products actually have
         const present = new Set(all.flatMap((p) => p.colors));
         const known = Object.keys(COLOR_MAP).filter((k) => present.has(k));
         const extra = [...present].filter((k) => !(k in COLOR_MAP));
@@ -314,7 +328,6 @@
             return `<button class="swatch-btn" type="button" data-color="${esc(k)}" aria-label="${name}" title="${name}"><span class="swatch swatch--${key}"></span></button>`;
           })
           .join("");
-        // Drop colors from the URL that no product has
         state.colors.forEach((c) => !present.has(c) && state.colors.delete(c));
       }
 
@@ -324,8 +337,6 @@
         $("[data-price-hint]").textContent =
           `Range ${money(Math.min(...prices))} – ${money(Math.max(...prices))}`;
       }
-
-      /* ---------- Filtering + sorting ---------- */
 
       function applyFilters() {
         let lo = toNum(state.min);
@@ -375,8 +386,6 @@
         if (type === "new") state.isNew = false;
       }
 
-      /* ---------- Keep the UI in sync with the state ---------- */
-
       function setOn(el, on) {
         el.classList.toggle("is-active", on);
         el.setAttribute("aria-pressed", String(on));
@@ -400,7 +409,6 @@
             String(o.dataset.value === state.sort),
           ),
         );
-        // Don't overwrite a price box while the person is typing in it
         if (document.activeElement !== minInput) minInput.value = state.min;
         if (document.activeElement !== maxInput) maxInput.value = state.max;
       }
@@ -469,10 +477,11 @@
         const list = applyFilters();
         const n = list.length;
 
-        // No view transition here: it blocks clicks while it plays, and filters get clicked fast
         grid.classList.remove("is-animating");
         grid.innerHTML = n
-          ? list.map((p, i) => productCard(p, { delay: i * 40 })).join("")
+          ? list
+              .map((p, i) => productCard(p, { delay: i * 40, eager: i < 4 }))
+              .join("")
           : emptyHtml();
         hydrateImages();
         stagger(grid.querySelectorAll(".reveal"), 40);
@@ -490,8 +499,6 @@
         writeUrl();
         render();
       }
-
-      /* ---------- Mobile filter sheet ---------- */
 
       function openSheet() {
         sheet.classList.add("is-open");
@@ -517,13 +524,10 @@
         "keydown",
         (e) => e.key === "Escape" && closeSheet(),
       );
-      // The sidebar replaces the sheet on wide screens
       matchMedia("(min-width: 860px)").addEventListener(
         "change",
         (e) => e.matches && closeSheet(),
       );
-
-      /* ---------- Events ---------- */
 
       document.addEventListener("click", (e) => {
         const el = e.target.closest("button");
@@ -543,8 +547,6 @@
         else return;
         update();
       });
-
-      /* ---------- Sort dropdown ---------- */
 
       function openDd() {
         dd.classList.add("is-open");
@@ -580,7 +582,6 @@
         const option = e.target.closest("[role=option]");
         if (option) pickSort(option);
       });
-      // Arrow keys move through the options, like a native select
       ddMenu.addEventListener("keydown", (e) => {
         const i = ddOptions.indexOf(document.activeElement);
         const go = (n) => {
@@ -602,7 +603,6 @@
         (e) => !dd.contains(e.target) && closeDd(),
       );
 
-      // Wait a moment after typing before filtering by price
       let priceTimer;
       [minInput, maxInput].forEach((input) =>
         input.addEventListener("input", () => {
@@ -621,20 +621,25 @@
         }),
       );
 
-      /* ---------- Start ---------- */
-
-      async function init() {
-        grid.innerHTML = '<p class="empty col-full">Loading…</p>';
-        try {
-          all = await getProducts({ sort: "new" });
-        } catch (e) {
-          grid.innerHTML = `<p class="empty col-full">${esc(e.message)}</p>`;
-          return;
-        }
+      function start(list) {
+        all = list;
         buildCategories();
         buildColors();
         buildPriceHint();
         update();
+      }
+
+      async function init() {
+        const cached = getCachedProducts();
+        if (cached) start(cached);
+        else grid.innerHTML = skeletonCards(8);
+        try {
+          const fresh = await getProducts({ sort: "new" });
+          if (!cached || !sameCatalog(fresh, cached)) start(fresh);
+        } catch (e) {
+          if (!cached)
+            grid.innerHTML = `<p class="empty col-full">${esc(e.message)}</p>`;
+        }
       }
       init();
     </script>

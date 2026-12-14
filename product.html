@@ -17,9 +17,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+      media="print"
+      onload="this.media = 'all'"
     />
+    <noscript
+      ><link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+    /></noscript>
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/styles.css" />
@@ -49,7 +56,7 @@
     </div>
 
     <script type="module">
-      import { initChrome, productCard } from "./js/components.js";
+      import { initChrome, productCard, imgFallback } from "./js/components.js";
       import { getProductBySlug, getProducts } from "./src/lib/api.js";
       import { CATEGORIES } from "./js/store.js";
       import { addToCart, loadCart } from "./js/cart.js";
@@ -172,7 +179,7 @@
           : "";
 
         const thumbs = multi
-          ? `<div class="thumbs">${p.images.map((src, i) => `<button type="button" data-thumb="${i}" aria-label="Show photo ${i + 1}"><img src="${esc(src)}" data-fallback="${p.placeholder}" alt="" loading="lazy"></button>`).join("")}</div>`
+          ? `<div class="thumbs">${p.images.map((src, i) => `<button type="button" data-thumb="${i}" aria-label="Show photo ${i + 1}"><img src="${esc(p.thumbs[i])}" data-fallback="${imgFallback(p, i)}" alt="" loading="lazy"></button>`).join("")}</div>`
           : "";
 
         $("[data-pdp-gallery]").innerHTML = `

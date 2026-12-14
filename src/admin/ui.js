@@ -1,4 +1,5 @@
 import { toast, money } from "../../js/ui.js";
+import { clearCatalogCache } from "../lib/api.js";
 
 export { toast, money };
 
@@ -69,8 +70,10 @@ export function waLink(phone, text = "") {
 export const telLink = (phone) =>
   `tel:${String(phone || "").replace(/[^\d+]/g, "")}`;
 
-export const changed = () =>
+export const changed = () => {
+  clearCatalogCache();
   document.dispatchEvent(new CustomEvent("admin:changed"));
+};
 export const goTo = (detail) =>
   document.dispatchEvent(new CustomEvent("admin:goto", { detail }));
 

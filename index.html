@@ -24,9 +24,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+      media="print"
+      onload="this.media = 'all'"
     />
+    <noscript
+      ><link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+    /></noscript>
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/styles.css" />
@@ -38,7 +45,6 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <main id="main">
-      <!-- Hero -->
       <section class="hero wrap">
         <div class="hero__doodles" aria-hidden="true">
           <span data-doodle="yarn" class="text-sage-deep"></span>
@@ -62,7 +68,6 @@
         </div>
       </section>
 
-      <!-- Category chips -->
       <section class="wrap section section--flush">
         <div class="chip-row reveal chip-row--center">
           <a class="chip" href="shop.html?cat=crochet">Crochet</a>
@@ -73,7 +78,6 @@
         </div>
       </section>
 
-      <!-- Featured products -->
       <section class="wrap section section--flush">
         <div class="section__head reveal">
           <h2>
@@ -85,8 +89,7 @@
         <div class="grid-products" data-featured></div>
       </section>
 
-      <!-- How it's made -->
-      <section class="wrap section section--flush">
+      <section class="wrap section">
         <div class="how reveal">
           <h2 class="text-center">How it's made</h2>
           <div class="how__grid">
@@ -121,8 +124,7 @@
         </div>
       </section>
 
-      <!-- Instagram-style gallery -->
-      <section class="wrap section section--flush">
+      <section class="wrap section">
         <div class="section__head reveal">
           <h2>
             <span data-doodle="ig" class="doodle text-lavender-deep"></span>From
@@ -199,7 +201,7 @@
         </div>
       </section>
 
-      <section class="wrap section section--flush" id="faq">
+      <section class="wrap section" id="faq">
         <div class="section__head reveal">
           <h2>
             <span data-doodle="chat" class="doodle text-sage-deep"></span>Little
@@ -265,32 +267,52 @@
     </main>
 
     <script type="module">
-      import { initChrome } from "./js/components.js";
-      import { loadProducts, getProducts } from "./js/store.js";
+      import {
+        initChrome,
+        productCard,
+        skeletonCards,
+      } from "./js/components.js";
+      import {
+        getProducts,
+        getCachedProducts,
+        sameCatalog,
+      } from "./src/lib/api.js";
       import {
         applyBrand,
         initReveal,
         stagger,
         hydrateImages,
       } from "./js/ui.js";
-      import { productCard } from "./js/components.js";
 
       applyBrand();
       initChrome();
+      initReveal();
+
       const featured = document.querySelector("[data-featured]");
-      try {
-        const products = await loadProducts();
-        const picks = getProducts().slice(0, 4);
-        featured.innerHTML = picks
-          .map((p, i) => productCard(p, { delay: i * 70 }))
+
+      function paint(list) {
+        featured.innerHTML = list
+          .slice(0, 4)
+          .map((p, i) => productCard(p, { delay: i * 70, eager: true }))
           .join("");
         stagger(featured.querySelectorAll(".reveal"), 70);
-      } catch {
-        featured.innerHTML =
-          '<p class="empty">Products could not be loaded right now — please refresh.</p>';
+        hydrateImages();
+        initReveal(featured);
       }
-      hydrateImages();
-      initReveal();
+
+      const cached = getCachedProducts();
+      if (cached) paint(cached);
+      else featured.innerHTML = skeletonCards(4);
+
+      try {
+        const fresh = await getProducts();
+        if (!cached || !sameCatalog(fresh, cached)) paint(fresh);
+      } catch {
+        if (!cached)
+          featured.innerHTML =
+            '<p class="empty col-full">Products could not be loaded right now — please refresh.</p>';
+      }
+
       const target =
         location.hash && document.getElementById(location.hash.slice(1));
       if (target) target.scrollIntoView();

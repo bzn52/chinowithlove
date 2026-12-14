@@ -1,5 +1,5 @@
 import { supabase } from "../lib/supabase.js";
-import { imageUrl } from "../lib/api.js";
+import { imageUrl, thumbUrl, thumbPath, isStoredPath } from "../lib/api.js";
 import { productPlaceholder } from "../lib/placeholder.js";
 import { CATEGORIES, COLOR_MAP } from "../../js/store.js";
 import {
@@ -45,7 +45,7 @@ const sortedImages = (p) =>
   [...(p.product_images || [])].sort(
     (a, b) => a.sort_order - b.sort_order || a.id - b.id,
   );
-const isStored = (path) => !path.startsWith("/") && !path.startsWith("http");
+const isStored = isStoredPath;
 const colorNames = (p) => (p.product_colors || []).map((c) => c.color_name);
 const categoryLabel = (id) =>
   (CATEGORIES.find((c) => c.id === id) || { label: id }).label;
@@ -80,7 +80,11 @@ function visible(p) {
 function rowHtml(p) {
   const first = sortedImages(p)[0];
   const ph = placeholderFor(p);
-  const src = first ? imageUrl(first.path) : ph;
+  const src = first ? thumbUrl(first.path) : ph;
+  const fallback =
+    first && imageUrl(first.path) !== src
+      ? `${imageUrl(first.path)}|${ph}`
+      : ph;
   const stockBadge =
     p.stock === 0
       ? '<span class="badge badge--oos">Sold out</span>'
@@ -88,7 +92,7 @@ function rowHtml(p) {
         ? '<span class="badge badge--low">Only 1 left</span>'
         : "";
   return `<div class="product-row${p.is_active ? "" : " is-off"}" data-row="${p.id}">
-    <img class="product-row__thumb" src="${esc(src)}" data-fallback="${ph}" alt="">
+    <img class="product-row__thumb" src="${esc(src)}" data-fallback="${fallback}" alt="">
     <div class="product-row__main">
       <button class="product-row__name" type="button" data-edit="${p.id}">${esc(p.name)}</button>
       <span class="product-row__sub">
@@ -172,7 +176,10 @@ async function removeProduct(p) {
     danger: true,
   });
   if (!ok) return false;
-  const paths = (p.product_images || []).map((i) => i.path).filter(isStored);
+  const paths = (p.product_images || [])
+    .map((i) => i.path)
+    .filter(isStored)
+    .flatMap((x) => [x, thumbPath(x)]);
   const { error: delError } = await supabase
     .from("products")
     .delete()
@@ -189,7 +196,7 @@ async function removeProduct(p) {
   return true;
 }
 
-async function toWebp(file, maxSide = 1600, quality = 0.85) {
+async function makeVariants(file) {
   if (!file.type.startsWith("image/"))
     throw new Error("That file is not an image.");
   if (file.size > 25 * 1024 * 1024) throw new Error("That file is over 25 MB.");
@@ -199,17 +206,25 @@ async function toWebp(file, maxSide = 1600, quality = 0.85) {
   } catch {
     throw new Error("Could not read that image. Try a JPG, PNG or WebP file.");
   }
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const blob = await new Promise((resolve) =>
-    canvas.toBlob(resolve, "image/webp", quality),
-  );
-  if (!blob) throw new Error("This browser could not convert the image.");
-  return blob;
+  const encode = async (maxSide, quality) => {
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas
+      .getContext("2d")
+      .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/webp", quality),
+    );
+    if (!blob) throw new Error("This browser could not convert the image.");
+    return blob;
+  };
+  try {
+    return { full: await encode(1400, 0.84), thumb: await encode(480, 0.8) };
+  } finally {
+    bitmap.close();
+  }
 }
 
 function photoError(e) {
@@ -249,7 +264,7 @@ function openForm(product = null, preset = null) {
     const items = imgs
       .map(
         (img, i) => `<figure class="photo">
-        <img src="${esc(imageUrl(img.path))}" data-fallback="${placeholderFor(product)}" alt="">
+        <img src="${esc(thumbUrl(img.path))}" data-fallback="${imageUrl(img.path) !== thumbUrl(img.path) ? `${imageUrl(img.path)}|` : ""}${placeholderFor(product)}" alt="">
         ${i === 0 ? '<span class="badge badge--new photo__main">Main</span>' : ""}
         <figcaption class="photo__bar">
           <button type="button" class="photo__btn" data-photo-move="${img.id}" data-dir="-1" aria-label="Move earlier"${i === 0 ? " disabled" : ""}>←</button>
@@ -497,20 +512,23 @@ function openForm(product = null, preset = null) {
       sortedImages(product).reduce((m, i) => Math.max(m, i.sort_order), -1) + 1;
     for (const [n, file] of batch.entries()) {
       setPhotoMsg(`Uploading ${n + 1} of ${batch.length}…`, false);
-      const blob = await toWebp(file);
+      const { full, thumb } = await makeVariants(file);
       const path = `${product.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
-      const up = await supabase.storage.from(BUCKET).upload(path, blob, {
-        contentType: "image/webp",
-        cacheControl: "31536000",
-      });
+      const options = { contentType: "image/webp", cacheControl: "31536000" };
+      const up = await supabase.storage
+        .from(BUCKET)
+        .upload(path, full, options);
       if (up.error) throw up.error;
+      await supabase.storage
+        .from(BUCKET)
+        .upload(thumbPath(path), thumb, options);
       const ins = await supabase
         .from("product_images")
         .insert({ product_id: product.id, path, sort_order: next })
         .select("id, path, sort_order")
         .single();
       if (ins.error) {
-        await supabase.storage.from(BUCKET).remove([path]);
+        await supabase.storage.from(BUCKET).remove([path, thumbPath(path)]);
         throw ins.error;
       }
       product.product_images = [...(product.product_images || []), ins.data];
@@ -565,7 +583,9 @@ function openForm(product = null, preset = null) {
       (x) => x.id !== imageId,
     );
     if (img && isStored(img.path))
-      await supabase.storage.from(BUCKET).remove([img.path]);
+      await supabase.storage
+        .from(BUCKET)
+        .remove([img.path, thumbPath(img.path)]);
     paintPhotos();
   }
 

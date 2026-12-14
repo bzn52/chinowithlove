@@ -96,8 +96,17 @@
 .section--flush {
   padding-top: 0;
 }
+.chip-row .chip {
+  flex: none;
+}
 .chip-row--center {
-  justify-content: center;
+  justify-content: flex-start;
+}
+.chip-row--center > :first-child {
+  margin-left: auto;
+}
+.chip-row--center > :last-child {
+  margin-right: auto;
 }
 .empty--tight {
   padding: 24px 0;
@@ -1607,4 +1616,56 @@ dialog.dialog::backdrop {
   .product-row__actions {
     grid-area: actions;
   }
+}
+
+.card--skeleton {
+  pointer-events: none;
+}
+.card--skeleton:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+.skel {
+  display: block;
+  width: 85%;
+  height: 14px;
+  margin-top: 6px;
+  border-radius: 7px;
+  background: var(--cream-deep);
+}
+.skel--sm {
+  width: 30%;
+  height: 10px;
+}
+.skel--price {
+  width: 40%;
+}
+
+:root {
+  --btn: #dd6989;
+  --btn-hover: #cc5a7b;
+}
+.btn--primary {
+  background: var(--btn);
+}
+.btn--primary:hover {
+  background: var(--btn-hover);
+}
+.chip.is-active {
+  background: var(--btn);
+  border-color: var(--btn);
+}
+.cart-badge,
+.chip__badge {
+  background: var(--btn);
+}
+.admin-tab.is-active {
+  background: var(--btn);
+  border-color: var(--btn);
+}
+.steps li.is-current {
+  background: var(--btn);
+}
+.switch.is-active .switch__track {
+  background: var(--btn);
 }

@@ -1,14 +1,10 @@
 import { BRAND, CURRENCY } from "./config.js";
 
-/* ---------- Money ---------- */
 export function money(n) {
   const gap = /[a-z.]$/i.test(CURRENCY.symbol) ? " " : "";
   return `${CURRENCY.symbol}${gap}${Number(n || 0).toFixed(2)}`;
 }
 
-/* ---------- Brand injection ----------
-   Any element with [data-brand] gets the shop name, [data-tagline]
-   the tagline, etc. Titles include the brand name too. */
 export function applyBrand() {
   document
     .querySelectorAll("[data-brand]")
@@ -30,7 +26,6 @@ export function applyBrand() {
     : `${document.title} · ${BRAND.BRAND_NAME}`;
 }
 
-/* ---------- Scroll reveal (IntersectionObserver) ---------- */
 export function initReveal(root = document) {
   const els = root.querySelectorAll(".reveal:not(.is-in)");
   if (
@@ -54,15 +49,12 @@ export function initReveal(root = document) {
   els.forEach((el) => io.observe(el));
 }
 
-/* Stagger a group of siblings that all have .reveal */
 export function stagger(els, step = 60) {
   els.forEach((el, i) =>
     el.style.setProperty("--reveal-delay", `${i * step}ms`),
   );
 }
 
-/* ---------- Lazy images with skeleton shimmer ----------
-   Wraps <img> in .img-shell; flips .is-loaded when it arrives. */
 export function hydrateImages(root = document) {
   root
     .querySelectorAll(".img-shell img:not([data-hydrated])")
@@ -79,26 +71,21 @@ export function hydrateImages(root = document) {
     });
 }
 
-/* ---------- Broken photo fallback ----------
-   If a product photo fails to load, swap in its generated placeholder. */
 document.addEventListener(
   "error",
   (e) => {
     const img = e.target;
-    if (
-      img.tagName !== "IMG" ||
-      !img.dataset.fallback ||
-      img.dataset.usedFallback
-    )
-      return;
-    img.dataset.usedFallback = "1";
+    if (img.tagName !== "IMG" || !img.dataset.fallback) return;
+    const list = img.dataset.fallback.split("|");
+    const step = Number(img.dataset.fallbackStep || 0);
+    if (step >= list.length) return;
+    img.dataset.fallbackStep = String(step + 1);
     img.removeAttribute("srcset");
-    img.src = img.dataset.fallback;
+    img.src = list[step];
   },
   true,
 );
 
-/* ---------- Toast ---------- */
 let toastTimer;
 export function toast(msg) {
   let el = document.querySelector(".toast");
@@ -114,7 +101,6 @@ export function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("is-on"), 2200);
 }
 
-/* ---------- View Transitions helper (graceful fallback) ---------- */
 export function withViewTransition(fn) {
   if (
     document.startViewTransition &&
