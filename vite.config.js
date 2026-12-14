@@ -37,7 +37,6 @@ export default defineConfig(({ mode }) => {
           custom: "custom.html",
           about: "about.html",
           contact: "contact.html",
-          faq: "faq.html",
           admin: "admin.html",
         },
       },
