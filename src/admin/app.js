@@ -5,8 +5,9 @@ import * as dashboard from "./dashboard.js";
 import * as orders from "./orders.js";
 import * as products from "./products.js";
 import * as requests from "./requests.js";
+import * as settings from "./settings.js";
 
-const TABS = { dashboard, orders, products, requests };
+const TABS = { dashboard, orders, products, requests, settings };
 
 const loginView = document.querySelector("[data-login-view]");
 const panelView = document.querySelector("[data-panel-view]");

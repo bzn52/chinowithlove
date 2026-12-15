@@ -59,7 +59,7 @@
     <script type="module">
       import { initChrome, productCard, imgFallback } from "./js/components.js";
       import { getProductBySlug, getProducts } from "./src/lib/api.js";
-      import { CATEGORIES } from "./js/store.js";
+      import { CATEGORIES, loadColors, swatchHtml } from "./js/store.js";
       import { addToCart, loadCart } from "./js/cart.js";
       import {
         applyBrand,
@@ -88,10 +88,6 @@
             })[c],
         );
       const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
-      const swatchKey = (c) =>
-        String(c)
-          .toLowerCase()
-          .replace(/[^a-z0-9-]/g, "");
       const isPhoto = (src) => !src.startsWith("data:");
 
       function setMeta(selector, value) {
@@ -108,8 +104,14 @@
       const main = $("#main");
       const slug = new URLSearchParams(location.search).get("slug") || "";
 
+      let colorMap = new Map();
+
       try {
-        const p = await getProductBySlug(slug);
+        const [p, colors] = await Promise.all([
+          getProductBySlug(slug),
+          loadColors(),
+        ]);
+        colorMap = colors;
         if (!p) {
           main.innerHTML =
             '<p class="empty col-full">This piece has flown off the shelf. <a href="shop.html" class="link-accent">Back to the shop</a></p>';
@@ -221,7 +223,7 @@
           <div class="pdp__block">
             <h3>Color: <span data-color-name>${esc(cap(p.colors[0]))}</span></h3>
             <div class="pdp__swatches" role="radiogroup" aria-label="Choose a color">
-              ${p.colors.map((c, i) => `<button class="chip chip--color" type="button" data-color-btn role="radio" aria-checked="${i === 0}" aria-label="${esc(cap(c))}" title="${esc(cap(c))}"><span class="swatch swatch--${swatchKey(c)}"></span></button>`).join("")}
+              ${p.colors.map((c, i) => `<button class="chip chip--color" type="button" data-color-btn role="radio" aria-checked="${i === 0}" aria-label="${esc(cap(c))}" title="${esc(cap(c))}">${swatchHtml(colorMap, c)}</button>`).join("")}
             </div>
           </div>
 

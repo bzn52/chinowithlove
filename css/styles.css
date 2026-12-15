@@ -218,42 +218,6 @@
     #f2a7bb
   );
 }
-.swatch--pink {
-  background: #f2a7bb;
-}
-.swatch--yellow {
-  background: #f2cc5a;
-}
-.swatch--green {
-  background: #8fbf8f;
-}
-.swatch--sage {
-  background: #b7cdb4;
-}
-.swatch--lavender {
-  background: #c4b2e0;
-}
-.swatch--blue {
-  background: #93bfd6;
-}
-.swatch--cream {
-  background: #f5ead8;
-}
-.swatch--white {
-  background: #fafafa;
-}
-.swatch--gold {
-  background: #d9a94e;
-}
-.swatch--brown {
-  background: #a07850;
-}
-.swatch--red {
-  background: #e08a8a;
-}
-.swatch--orange {
-  background: #efb078;
-}
 
 .summary__note {
   color: var(--text-muted);
@@ -1813,19 +1777,37 @@ dialog.dialog--small {
   background: #fdecec;
   color: #b33a3a;
 }
-.badge--removable {
-  gap: 6px;
-  border: 0;
+.badge--pick {
   cursor: pointer;
+  opacity: 0.55;
+  border: 2px solid transparent;
 }
-.badge--removable:hover {
-  filter: brightness(0.95);
+.badge--pick.is-on {
+  opacity: 1;
+  border-color: currentColor;
 }
-.badge-edit {
+.badge-pick-row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-2);
-  margin-bottom: var(--sp-2);
+}
+.opt-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.08);
+  flex: none;
+}
+.opt-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
 }
 .inline-add {
   display: flex;
@@ -1843,11 +1825,6 @@ dialog.dialog--small {
     #c4b2e0,
     #f2a7bb
   );
-}
-.dots.is-removing .swatch-btn,
-.dots.is-removing .swatch-btn.is-active {
-  box-shadow: 0 0 0 2px #b33a3a;
-  animation: none;
 }
 .input-color {
   width: 44px;

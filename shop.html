@@ -239,7 +239,7 @@
         getCachedProducts,
         sameCatalog,
       } from "./src/lib/api.js";
-      import { CATEGORIES, COLOR_MAP } from "./js/store.js";
+      import { CATEGORIES, loadColors, swatchHtml } from "./js/store.js";
       import {
         applyBrand,
         initReveal,
@@ -284,6 +284,7 @@
       const plural = (n) => `${n} piece${n === 1 ? "" : "s"}`;
 
       let all = [];
+      let colorMap = new Map();
 
       const params = new URLSearchParams(location.search);
       const state = {
@@ -317,15 +318,12 @@
 
       function buildColors() {
         const present = new Set(all.flatMap((p) => p.colors));
-        const known = Object.keys(COLOR_MAP).filter((k) => present.has(k));
-        const extra = [...present].filter((k) => !(k in COLOR_MAP));
+        const known = [...colorMap.keys()].filter((k) => present.has(k));
+        const extra = [...present].filter((k) => !colorMap.has(k));
         $("[data-colors]").innerHTML = [...known, ...extra]
           .map((k) => {
-            const key = String(k)
-              .toLowerCase()
-              .replace(/[^a-z0-9-]/g, "");
             const name = esc(cap(String(k)));
-            return `<button class="swatch-btn" type="button" data-color="${esc(k)}" aria-label="${name}" title="${name}"><span class="swatch swatch--${key}"></span></button>`;
+            return `<button class="swatch-btn" type="button" data-color="${esc(k)}" aria-label="${name}" title="${name}">${swatchHtml(colorMap, k)}</button>`;
           })
           .join("");
         state.colors.forEach((c) => !present.has(c) && state.colors.delete(c));
@@ -630,11 +628,17 @@
       }
 
       async function init() {
+        const colorsReady = loadColors().then((m) => (colorMap = m));
         const cached = getCachedProducts();
-        if (cached) start(cached);
-        else grid.innerHTML = skeletonCards(8);
+        if (cached) {
+          await colorsReady;
+          start(cached);
+        } else grid.innerHTML = skeletonCards(8);
         try {
-          const fresh = await getProducts({ sort: "new" });
+          const [fresh] = await Promise.all([
+            getProducts({ sort: "new" }),
+            colorsReady,
+          ]);
           if (!cached || !sameCatalog(fresh, cached)) start(fresh);
         } catch (e) {
           if (!cached)
