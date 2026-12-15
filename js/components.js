@@ -94,12 +94,18 @@ export const skeletonCards = (n = 8) =>
 export function productCard(p, { delay = 0, eager = false } = {}) {
   const low = p.stock === 1;
   const oos = p.stock === 0;
+  const custom = (p.badges || [])
+    .map(
+      (b) => `<span class="badge badge--${esc(b.tone)}">${esc(b.label)}</span>`,
+    )
+    .join("");
   return `
   <a class="card reveal" style="--reveal-delay:${delay}ms" href="product.html?slug=${encodeURIComponent(p.slug)}" aria-label="${p.name}, ${money(p.price)}">
     <div class="card__media img-shell">
       <div class="card__badges">
         ${p.isNew ? '<span class="badge badge--new">New</span>' : ""}
         ${oos ? '<span class="badge badge--oos">Sold out</span>' : low ? '<span class="badge badge--low">Only 1 left</span>' : ""}
+        ${custom}
       </div>
       <img src="${p.thumbs[0]}" data-fallback="${imgFallback(p)}" alt="${p.name}" loading="${eager ? "eager" : "lazy"}"${eager ? ' fetchpriority="high"' : ""} decoding="async">
     </div>

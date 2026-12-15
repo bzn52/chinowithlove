@@ -1,6 +1,3 @@
-/* Product data: cached list from the Supabase-backed API layer.
-   Live price/stock are always re-fetched when the cart opens. */
-
 import {
   getProducts as apiGetProducts,
   getProductsByIds,
@@ -31,7 +28,6 @@ export function getProducts() {
   return products || [];
 }
 
-/* Color swatch colors used across filter chips + product options */
 export const COLOR_MAP = {
   pink: "#F2A7BB",
   yellow: "#F2CC5A",
@@ -45,6 +41,7 @@ export const COLOR_MAP = {
   brown: "#A07850",
   red: "#E08A8A",
   orange: "#EFB078",
+  multi: "#C4B2E0",
 };
 
 export const CATEGORIES = [

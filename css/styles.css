@@ -1788,3 +1788,73 @@ dialog.dialog--small {
 .pdp__info {
   align-self: start;
 }
+
+.card__badges {
+  flex-wrap: wrap;
+  right: 10px;
+}
+.badge--pink {
+  background: var(--pink);
+  color: var(--pink-ink);
+}
+.badge--butter {
+  background: var(--butter);
+  color: var(--butter-ink);
+}
+.badge--sage {
+  background: var(--sage);
+  color: var(--sage-ink);
+}
+.badge--lavender {
+  background: var(--lavender);
+  color: var(--lavender-ink);
+}
+.badge--red {
+  background: #fdecec;
+  color: #b33a3a;
+}
+.badge--removable {
+  gap: 6px;
+  border: 0;
+  cursor: pointer;
+}
+.badge--removable:hover {
+  filter: brightness(0.95);
+}
+.badge-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+.inline-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+.swatch--multi {
+  background: conic-gradient(
+    #f2a7bb,
+    #f2cc5a,
+    #8fbf8f,
+    #93bfd6,
+    #c4b2e0,
+    #f2a7bb
+  );
+}
+.dots.is-removing .swatch-btn,
+.dots.is-removing .swatch-btn.is-active {
+  box-shadow: 0 0 0 2px #b33a3a;
+  animation: none;
+}
+.input-color {
+  width: 44px;
+  height: 40px;
+  padding: 2px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  cursor: pointer;
+}

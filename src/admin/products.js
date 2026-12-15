@@ -1,7 +1,7 @@
 import { supabase } from "../lib/supabase.js";
 import { imageUrl, thumbUrl, thumbPath, isStoredPath } from "../lib/api.js";
 import { productPlaceholder } from "../lib/placeholder.js";
-import { CATEGORIES, COLOR_MAP } from "../../js/store.js";
+import { CATEGORIES } from "../../js/store.js";
 import {
   esc,
   money,
@@ -16,6 +16,8 @@ import {
 
 const BUCKET = "product-images";
 const MAX_PHOTOS = 8;
+const MAX_BADGES = 4;
+const TONES = ["pink", "butter", "sage", "lavender", "red"];
 const DEFAULTS = {
   name: "",
   slug: "",
@@ -27,10 +29,13 @@ const DEFAULTS = {
   care: "",
   is_new: false,
   is_active: true,
+  badges: [],
 };
 
 let root = null;
 let list = [];
+let colorOptions = [];
+let badgeOptions = [];
 let filters = { q: "", category: "all", status: "all" };
 let searchTimer;
 
@@ -56,6 +61,30 @@ const placeholderFor = (p) =>
     colors: colorNames(p),
   });
 const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+const badgeList = (p) =>
+  (Array.isArray(p.badges) ? p.badges : [])
+    .filter((b) => b && String(b.label || "").trim())
+    .map((b) => ({
+      label: String(b.label).trim(),
+      tone: TONES.includes(b.tone) ? b.tone : "pink",
+    }));
+const badgeChip = (b) =>
+  `<span class="badge badge--${b.tone}">${esc(b.label)}</span>`;
+const isMulti = (name) =>
+  name === "multi" || colorOptions.some((c) => c.name === name && c.is_multi);
+
+function hexMap() {
+  const map = {};
+  colorOptions.forEach((c) => {
+    map[c.name] = c.hex;
+  });
+  list.forEach((p) =>
+    (p.product_colors || []).forEach((c) => {
+      if (!(c.color_name in map) && c.hex) map[c.color_name] = c.hex;
+    }),
+  );
+  return map;
+}
 
 function visible(p) {
   const q = filters.q.trim().toLowerCase();
@@ -98,6 +127,7 @@ function rowHtml(p) {
       <span class="product-row__sub">
         ${esc(categoryLabel(p.category))}
         ${p.is_new ? '<span class="badge badge--new">New</span>' : ""}
+        ${badgeList(p).map(badgeChip).join("")}
         ${p.is_active ? "" : '<span class="badge badge--soft">Hidden</span>'}
         ${stockBadge}
       </span>
@@ -242,19 +272,23 @@ function photoError(e) {
 function openForm(product = null, preset = null) {
   const edit = Boolean(product);
   const draft = product ? { ...product } : { ...DEFAULTS, ...(preset || {}) };
+  const hexOf = hexMap();
   const colors = new Set(
     product ? colorNames(product) : (preset && preset.colors) || [],
   );
+  colors.forEach((c) => {
+    if (!(c in hexOf)) hexOf[c] = "#ffffff";
+  });
+  const palette = Object.keys(hexOf);
+  const badges = badgeList(draft);
   const flags = {
     is_active: Boolean(draft.is_active),
     is_new: Boolean(draft.is_new),
   };
-  const palette = [
-    ...Object.keys(COLOR_MAP),
-    ...[...colors].filter((c) => !(c in COLOR_MAP)),
-  ];
   let slugTouched = edit;
   let busy = false;
+
+  const sameLabel = (a, b) => a.toLowerCase() === b.toLowerCase();
 
   const photosHtml = () => {
     if (!product)
@@ -286,12 +320,31 @@ function openForm(product = null, preset = null) {
   };
 
   const colorsHtml = () =>
-    palette
-      .map(
-        (c) =>
-          `<button class="swatch-btn${colors.has(c) ? " is-active" : ""}" type="button" data-form-color="${esc(c)}" aria-pressed="${colors.has(c)}" aria-label="${esc(cap(c))}" title="${esc(cap(c))}"><span class="swatch swatch--${c.toLowerCase().replace(/[^a-z0-9-]/g, "")}"></span></button>`,
-      )
-      .join("");
+    palette.length
+      ? palette
+          .map(
+            (c) =>
+              `<button class="swatch-btn${colors.has(c) ? " is-active" : ""}" type="button" data-form-color="${esc(c)}" aria-pressed="${colors.has(c)}" aria-label="${esc(cap(c))}" title="${esc(cap(c))}"><span class="swatch${isMulti(c) ? " swatch--multi" : ""}"${isMulti(c) ? "" : ` style="background:${esc(hexOf[c])}"`}></span></button>`,
+          )
+          .join("")
+      : '<span class="muted">No colors yet. Add some in the Settings tab.</span>';
+
+  const badgesHtml = () => {
+    const all = [
+      ...badgeOptions,
+      ...badges.filter(
+        (b) => !badgeOptions.some((o) => sameLabel(o.label, b.label)),
+      ),
+    ];
+    return all.length
+      ? all
+          .map((b) => {
+            const on = badges.some((x) => sameLabel(x.label, b.label));
+            return `<button class="badge badge--${b.tone} badge--pick${on ? " is-on" : ""}" type="button" data-badge-pick="${esc(b.label)}" aria-pressed="${on}">${esc(b.label)}</button>`;
+          })
+          .join("")
+      : '<span class="muted">No badges yet. Add some in the Settings tab.</span>';
+  };
 
   const html = `<form class="dialog__form" novalidate>
     ${dialogHead(edit ? "Edit product" : "Add product")}
@@ -339,6 +392,11 @@ function openForm(product = null, preset = null) {
           <div class="dots" data-form-colors>${colorsHtml()}</div>
           <small class="field__hint" data-color-summary></small>
         </div>
+        <div class="field form-grid__wide">
+          <span class="field__label">Badges</span>
+          <div class="badge-pick-row" data-badge-list>${badgesHtml()}</div>
+          <small class="field__hint">Up to ${MAX_BADGES}. Manage colors and badges in the Settings tab.</small>
+        </div>
         <div class="form-grid__wide">
           <button class="switch${flags.is_active ? " is-active" : ""}" type="button" data-form-flag="is_active" aria-pressed="${flags.is_active}"><span>Show on the shop</span><span class="switch__track" aria-hidden="true"></span></button>
           <button class="switch${flags.is_new ? " is-active" : ""}" type="button" data-form-flag="is_new" aria-pressed="${flags.is_new}"><span>Mark as new</span><span class="switch__track" aria-hidden="true"></span></button>
@@ -383,6 +441,9 @@ function openForm(product = null, preset = null) {
   const paintPhotos = () => {
     form.querySelector("[data-form-photos]").innerHTML = photosHtml();
   };
+  const paintBadges = () => {
+    form.querySelector("[data-badge-list]").innerHTML = badgesHtml();
+  };
   const showErrors = (errors) => {
     form.querySelectorAll("[data-err]").forEach((el) => {
       const msg = errors[el.dataset.err];
@@ -422,30 +483,42 @@ function openForm(product = null, preset = null) {
         stock,
         is_new: flags.is_new,
         is_active: flags.is_active,
+        badges: badges.map((b) => ({ label: b.label, tone: b.tone })),
       },
     };
   }
 
   async function syncColors(productId, existing) {
     const wanted = [...colors];
+    const stale = (c) =>
+      colors.has(c.color_name) &&
+      String(c.hex || "").toLowerCase() !==
+        String(hexOf[c.color_name] || "").toLowerCase();
     const remove = existing
-      .filter((c) => !colors.has(c.color_name))
+      .filter((c) => !colors.has(c.color_name) || stale(c))
       .map((c) => c.id);
-    const have = new Set(existing.map((c) => c.color_name));
+    const have = new Set(
+      existing.filter((c) => !stale(c)).map((c) => c.color_name),
+    );
     const add = wanted
       .filter((n) => !have.has(n))
       .map((n) => ({
         product_id: productId,
         color_name: n,
-        hex: COLOR_MAP[n] || "#FFFFFF",
+        hex: hexOf[n] || "#FFFFFF",
       }));
-    let result = existing.filter((c) => colors.has(c.color_name));
+    let result = existing.filter((c) => colors.has(c.color_name) && !stale(c));
     if (remove.length) {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("product_colors")
         .delete()
-        .in("id", remove);
+        .in("id", remove)
+        .select("id");
       if (error) throw error;
+      if ((data || []).length < remove.length)
+        throw new Error(
+          "Colors could not be removed. Run the product_colors admin policy SQL in Supabase.",
+        );
     }
     if (add.length) {
       const { data, error } = await supabase
@@ -498,6 +571,10 @@ function openForm(product = null, preset = null) {
     } catch (e) {
       if (e && e.code === "23505")
         showErrors({ slug: "That link name is already used. Try another." });
+      else if (/badges/i.test((e && e.message) || ""))
+        setMsg(
+          "The badges column is missing. Run the settings SQL in Supabase first.",
+        );
       else setMsg(errText(e));
       busy = false;
       btn.disabled = false;
@@ -623,6 +700,19 @@ function openForm(product = null, preset = null) {
       btn.classList.toggle("is-active", colors.has(d.formColor));
       btn.setAttribute("aria-pressed", String(colors.has(d.formColor)));
       colorSummary();
+    } else if (d.badgePick !== undefined) {
+      const at = badges.findIndex((b) => sameLabel(b.label, d.badgePick));
+      if (at >= 0) badges.splice(at, 1);
+      else {
+        if (badges.length >= MAX_BADGES) {
+          setMsg(`You can use up to ${MAX_BADGES} badges.`);
+          return;
+        }
+        const opt = badgeOptions.find((o) => sameLabel(o.label, d.badgePick));
+        if (opt) badges.push({ label: opt.label, tone: opt.tone });
+      }
+      setMsg("");
+      paintBadges();
     } else if (d.formFlag) {
       flags[d.formFlag] = !flags[d.formFlag];
       btn.classList.toggle("is-active", flags[d.formFlag]);
@@ -664,6 +754,7 @@ function duplicate(p) {
     care: p.care,
     is_new: false,
     is_active: false,
+    badges: badgeList(p),
     colors: colorNames(p),
   });
 }
@@ -726,18 +817,28 @@ export async function load(el, payload = {}) {
   }
 
   root.innerHTML = '<p class="muted">Loading…</p>';
-  const { data, error } = await supabase
-    .from("products")
-    .select(
-      "*, product_images(id, path, sort_order), product_colors(id, color_name, hex)",
-    )
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false });
-  if (error) {
-    root.innerHTML = `<p class="empty">${esc(errText(error))}</p>`;
+  const [res, colorsRes, badgesRes] = await Promise.all([
+    supabase
+      .from("products")
+      .select(
+        "*, product_images(id, path, sort_order), product_colors(id, color_name, hex)",
+      )
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false }),
+    supabase
+      .from("color_options")
+      .select("name, hex, is_multi")
+      .order("sort_order")
+      .order("id"),
+    supabase.from("badge_options").select("label, tone").order("id"),
+  ]);
+  if (res.error) {
+    root.innerHTML = `<p class="empty">${esc(errText(res.error))}</p>`;
     return;
   }
-  list = data;
+  list = res.data;
+  colorOptions = colorsRes.error ? [] : colorsRes.data;
+  badgeOptions = badgesRes.error ? [] : badgesRes.data;
 
   root.innerHTML = `<div class="toolbar-row">
       <div class="toolbar-group">

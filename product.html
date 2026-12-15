@@ -196,6 +196,10 @@
           p.isNew && '<span class="badge badge--new">New</span>',
           p.stock === 1 && '<span class="badge badge--low">Only 1 left</span>',
           p.stock === 0 && '<span class="badge badge--oos">Sold out</span>',
+          ...(p.badges || []).map(
+            (b) =>
+              `<span class="badge badge--${esc(b.tone)}">${esc(b.label)}</span>`,
+          ),
         ]
           .filter(Boolean)
           .join("");
