@@ -101,6 +101,20 @@
         el.setAttribute("content", value);
       }
 
+      function setLink(rel, href) {
+        let el = document.head.querySelector(`link[rel="${rel}"]`);
+        if (!el) {
+          el = document.createElement("link");
+          el.rel = rel;
+          document.head.appendChild(el);
+        }
+        el.href = href;
+      }
+
+      function noindex() {
+        setMeta('meta[name="robots"]', "noindex, follow");
+      }
+
       const main = $("#main");
       const slug = new URLSearchParams(location.search).get("slug") || "";
 
@@ -113,6 +127,7 @@
         ]);
         colorMap = colors;
         if (!p) {
+          noindex();
           main.innerHTML =
             '<p class="empty col-full">This piece has flown off the shelf. <a href="shop.html" class="link-accent">Back to the shop</a></p>';
         } else {
@@ -134,36 +149,80 @@
         const categoryLabel = category ? category.label : cap(p.category);
         const multi = p.images.length > 1;
 
-        document.title = `${p.name} · ${BRAND.BRAND_NAME}`;
-        setMeta('meta[name="description"]', description);
-        setMeta('meta[property="og:title"]', `${p.name} · ${BRAND.BRAND_NAME}`);
-        setMeta('meta[property="og:description"]', description);
-        if (photos[0]) {
-          setMeta(
-            'meta[property="og:image"]',
-            new URL(photos[0], location.href).href,
-          );
+        const pageTitle = `${p.name} · ${BRAND.BRAND_NAME}`;
+        const summary = description.replace(/\s+/g, " ").trim();
+        const metaDesc =
+          summary.length > 155
+            ? `${summary.slice(0, 152).trimEnd()}…`
+            : summary;
+        const pageUrl = `${location.origin}${location.pathname}?slug=${encodeURIComponent(p.slug || slug)}`;
+        const imageUrl = photos[0]
+          ? new URL(photos[0], location.href).href
+          : "";
+
+        document.title = pageTitle;
+        setMeta('meta[name="description"]', metaDesc);
+        setMeta('meta[property="og:title"]', pageTitle);
+        setMeta('meta[property="og:description"]', metaDesc);
+        setMeta('meta[property="og:url"]', pageUrl);
+        setMeta('meta[name="twitter:title"]', pageTitle);
+        setMeta('meta[name="twitter:description"]', metaDesc);
+        setLink("canonical", pageUrl);
+        if (imageUrl) {
+          setMeta('meta[property="og:image"]', imageUrl);
+          setMeta('meta[property="og:image:alt"]', p.name);
+          setMeta('meta[name="twitter:image"]', imageUrl);
         }
 
         const schema = {
           "@context": "https://schema.org",
           "@type": "Product",
           name: p.name,
-          description,
-          category: p.category,
+          description: summary,
+          sku: p.slug || slug,
+          category: categoryLabel,
+          url: pageUrl,
           brand: { "@type": "Brand", name: BRAND.BRAND_NAME },
           offers: {
             "@type": "Offer",
+            url: pageUrl,
             price: p.price.toFixed(2),
             priceCurrency: CURRENCY.code,
+            itemCondition: "https://schema.org/NewCondition",
             availability:
               p.stock > 0
                 ? "https://schema.org/InStock"
                 : "https://schema.org/OutOfStock",
           },
         };
-        if (photos.length) schema.image = photos;
-        $("#product-jsonld").textContent = JSON.stringify(schema, null, 2);
+        if (p.colors && p.colors.length)
+          schema.color = p.colors.map(cap).join(", ");
+        if (photos.length)
+          schema.image = photos.map((x) => new URL(x, location.href).href);
+        $("#product-jsonld").textContent = JSON.stringify(
+          [
+            schema,
+            {
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                ["Shop", `${location.origin}/shop.html`],
+                [
+                  categoryLabel,
+                  `${location.origin}/shop.html?cat=${encodeURIComponent(p.category)}`,
+                ],
+                [p.name, pageUrl],
+              ].map(([name, item], i) => ({
+                "@type": "ListItem",
+                position: i + 1,
+                name,
+                item,
+              })),
+            },
+          ],
+          null,
+          2,
+        );
 
         $("[data-crumbs]").innerHTML =
           `<a href="shop.html">Shop</a><span aria-hidden="true">/</span><a href="shop.html?cat=${encodeURIComponent(p.category)}">${esc(categoryLabel)}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span>`;
