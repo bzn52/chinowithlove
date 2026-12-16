@@ -1835,3 +1835,8 @@ dialog.dialog--small {
   background: var(--white);
   cursor: pointer;
 }
+
+img.brand__mark {
+  display: block;
+  object-fit: contain;
+}

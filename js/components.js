@@ -32,11 +32,7 @@ export function renderChrome() {
   header.innerHTML = `
     <div class="wrap topbar__inner">
       <a class="brand" href="index.html">
-        <svg class="brand__mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <circle cx="24" cy="24" r="20" fill="#F6C6D3"/>
-          <circle cx="24" cy="24" r="12" fill="#FCE8B8"/>
-          <circle cx="24" cy="24" r="5" fill="#CFE3CE"/>
-        </svg>
+        <img class="brand__mark" src="/logo.png" alt="" width="44" height="44" decoding="async">
         <span data-brand>${BRAND_HTML}</span>
       </a>
       <nav class="nav-desktop" aria-label="Main">
@@ -123,9 +119,7 @@ export function renderFooter() {
     <div class="wrap footer__grid">
       <div>
         <a class="brand mb-12" href="index.html">
-          <svg class="brand__mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <circle cx="24" cy="24" r="20" fill="#F6C6D3"/><circle cx="24" cy="24" r="12" fill="#FCE8B8"/><circle cx="24" cy="24" r="5" fill="#CFE3CE"/>
-          </svg>
+          <img class="brand__mark" src="/logo.png" alt="" width="44" height="44" decoding="async">
           <span data-brand>${BRAND_HTML}</span>
         </a>
         <p data-tagline class="footer__tagline">${BRAND.TAGLINE}</p>

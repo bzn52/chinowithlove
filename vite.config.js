@@ -74,6 +74,9 @@ const escText = (s) =>
 
 const STRIP =
   /<meta\s+(?:name="(?:description|robots|twitter:[^"]*)"|property="og:[^"]*")[\s\S]*?\/>\s*/g;
+const ICON = /<link\s+rel="icon"[\s\S]*?\/>\s*/g;
+const ICONS =
+  '<link rel="icon" type="image/png" href="/favicon.png" />\n    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />';
 const CANONICAL = /<link\s+rel="canonical"[\s\S]*?\/>\s*/g;
 
 const schemaFor = (kind, site) => {
@@ -84,7 +87,7 @@ const schemaFor = (kind, site) => {
       "@type": "Organization",
       name: NAME,
       description: BRAND.TAGLINE,
-      ...(site ? { url: site } : {}),
+      ...(site ? { url: site, logo: `${site}/logo.png` } : {}),
       sameAs: [`https://instagram.com/${BRAND.INSTAGRAM_HANDLE}`],
     },
     {
@@ -102,6 +105,7 @@ const seo = (site) => ({
   transformIndexHtml(html, ctx) {
     const key = ctx.path === "/" ? "/index.html" : ctx.path;
     const page = pages[key];
+    html = html.replace(ICON, `${ICONS}\n    `);
     if (!page) return html;
 
     const tags = [
