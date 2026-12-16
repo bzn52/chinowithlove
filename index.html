@@ -3,24 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{brand} · Handmade crochet &amp; beaded jewellery</title>
-    <meta
-      name="description"
-      content="Small-batch handmade crochet keychains, flowers, plushies and bags, plus beaded bracelets. Made slowly, made with love."
-    />
-    <meta
-      property="og:title"
-      content="Knot &amp; Beads · Handmade crochet & beaded jewellery"
-    />
-    <meta
-      property="og:description"
-      content="Small-batch handmade crochet keychains, flowers, plushies and bags, plus beaded bracelets."
-    />
-    <meta property="og:type" content="website" />
-    <meta
-      property="og:image"
-      content="https://placehold.co/1200x630/FFF9F2/E89BB0.webp?text=Knot+%26+Beads"
-    />
+    <title>Home</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -37,38 +20,51 @@
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/styles.css" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='%23F6C6D3'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23FCE8B8'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23CFE3CE'/%3E%3C/svg%3E"
-    />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <main id="main">
-      <section class="hero wrap">
-        <div class="hero__doodles" aria-hidden="true">
-          <span data-doodle="yarn" class="text-sage-deep"></span>
-          <span data-doodle="heart" class="text-pink-deep"></span>
-          <span data-doodle="sparkle" class="text-butter-deep"></span>
+      <section class="home-hero">
+        <div class="floats" aria-hidden="true">
+          <span class="float float--1 text-pink-deep"
+            ><span data-doodle="heart"></span
+          ></span>
+          <span class="float float--2 text-butter-deep"
+            ><span data-doodle="sparkle"></span
+          ></span>
+          <span class="float float--3 text-sage-deep"
+            ><span data-doodle="flower"></span
+          ></span>
+          <span class="float float--4 text-lavender-deep"
+            ><span data-doodle="bracelet"></span
+          ></span>
+          <span class="float float--5 text-pink-deep"
+            ><span data-doodle="sparkle"></span
+          ></span>
+          <span class="float float--6 text-sage-deep"
+            ><span data-doodle="yarn"></span
+          ></span>
         </div>
-        <h1 class="reveal">
-          Art in every thread, <em>Love</em> in every detail
-        </h1>
-        <p class="hero__tagline reveal delay-80">
-          Small-batch crochet and beaded pieces, made slowly by hand, one at a
-          time.
-        </p>
-        <div class="hero__cta reveal delay-160">
-          <a class="btn btn--primary btn--lg" href="shop.html"
-            >Shop the collection</a
-          >
-          <a class="btn btn--ghost btn--lg" href="custom.html"
-            >Request a custom piece</a
-          >
+        <div class="hero wrap">
+          <h1 class="reveal">
+            Art in every thread, <em>Love</em> in every detail
+          </h1>
+          <p class="hero__tagline reveal delay-80">
+            Small-batch crochet and beaded pieces, made slowly by hand, one at a
+            time.
+          </p>
+          <div class="hero__cta reveal delay-160">
+            <a class="btn btn--primary btn--lg" href="shop.html"
+              >Shop the collection</a
+            >
+            <a class="btn btn--ghost btn--lg" href="custom.html"
+              >Request a custom piece</a
+            >
+          </div>
         </div>
       </section>
 
-      <section class="wrap section section--flush">
+      <section class="wrap home-block home-block--chips">
         <div class="chip-row reveal chip-row--center">
           <a class="chip" href="shop.html?cat=crochet">Crochet</a>
           <a class="chip" href="shop.html?cat=bracelet">Bracelets</a>
@@ -78,58 +74,71 @@
         </div>
       </section>
 
-      <section class="wrap section section--flush">
+      <section class="wrap home-block">
         <div class="section__head reveal">
-          <h2>
-            <span data-doodle="flower" class="doodle text-pink-deep"></span
-            >Fresh from the hook
-          </h2>
+          <div class="section__title">
+            <h2>Fresh from the hook</h2>
+            <p class="section__sub">The newest pieces, ready to go home.</p>
+          </div>
           <a class="link-more" href="shop.html">See all</a>
         </div>
         <div class="grid-products" data-featured></div>
       </section>
 
-      <section class="wrap section">
-        <div class="how reveal">
-          <h2 class="text-center">How it's made</h2>
-          <div class="how__grid">
-            <div class="how__step">
-              <span
-                data-doodle="sparkle"
-                class="text-butter-deep d-block"
-              ></span>
-              <h3>Picked with care</h3>
-              <p>
-                Soft cotton yarns and glossy glass beads, chosen in gentle
-                pastel shades.
-              </p>
-            </div>
-            <div class="how__step">
-              <span data-doodle="hook" class="text-pink-deep d-block"></span>
-              <h3>Stitched slowly</h3>
-              <p>
-                Every piece is crocheted and beaded by hand, one at a time — no
-                two are identical.
-              </p>
-            </div>
-            <div class="how__step">
-              <span data-doodle="truck" class="text-sage-deep d-block"></span>
-              <h3>Sent with love</h3>
-              <p>
-                Wrapped in tissue and ribbon, then posted off to make your day a
-                little softer.
-              </p>
+      <section class="home-block home-band">
+        <div class="floats" aria-hidden="true">
+          <span class="float float--7 text-butter-deep"
+            ><span data-doodle="sparkle"></span
+          ></span>
+          <span class="float float--8 text-pink-deep"
+            ><span data-doodle="heart"></span
+          ></span>
+          <span class="float float--9 text-lavender-deep"
+            ><span data-doodle="flower"></span
+          ></span>
+        </div>
+        <div class="wrap">
+          <div class="how reveal">
+            <h2 class="text-center">How it's made</h2>
+            <div class="how__grid">
+              <div class="how__step">
+                <span
+                  data-doodle="sparkle"
+                  class="text-butter-deep d-block"
+                ></span>
+                <h3>Picked with care</h3>
+                <p>
+                  Soft cotton yarns and glossy glass beads, chosen in gentle
+                  pastel shades.
+                </p>
+              </div>
+              <div class="how__step">
+                <span data-doodle="hook" class="text-pink-deep d-block"></span>
+                <h3>Stitched slowly</h3>
+                <p>
+                  Every piece is crocheted and beaded by hand, one at a time —
+                  no two are identical.
+                </p>
+              </div>
+              <div class="how__step">
+                <span data-doodle="truck" class="text-sage-deep d-block"></span>
+                <h3>Sent with love</h3>
+                <p>
+                  Wrapped in tissue and ribbon, then posted off to make your day
+                  a little softer.
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="wrap section">
+      <section class="wrap home-block">
         <div class="section__head reveal">
-          <h2>
-            <span data-doodle="ig" class="doodle text-lavender-deep"></span>From
-            the workbasket
-          </h2>
+          <div class="section__title">
+            <h2>From the workbasket</h2>
+            <p class="section__sub">Peeks at what's on the hook this week.</p>
+          </div>
           <a
             class="link-more"
             data-ig-link
@@ -143,7 +152,8 @@
             href="https://instagram.com/"
             aria-label="Instagram photo 1"
             ><img
-              src="https://placehold.co/400x400/FDE2E4/D6336C.webp?text=%F0%9F%A7%B6"
+              src="/images/insta-1.jpg"
+              onerror="this.hidden = true"
               alt="Close-up of pink crochet stitches"
               loading="lazy"
               decoding="async"
@@ -153,7 +163,8 @@
             href="https://instagram.com/"
             aria-label="Instagram photo 2"
             ><img
-              src="https://placehold.co/400x400/F3F9F1/74A57F.webp?text=%F0%9F%8C%BC"
+              src="/images/insta-2.jpg"
+              onerror="this.hidden = true"
               alt="A crochet daisy on a wooden desk"
               loading="lazy"
               decoding="async"
@@ -163,7 +174,8 @@
             href="https://instagram.com/"
             aria-label="Instagram photo 3"
             ><img
-              src="https://placehold.co/400x400/EDE3F7/8E7CC3.webp?text=%F0%9F%93%BF"
+              src="/images/insta-3.jpg"
+              onerror="this.hidden = true"
               alt="Bowls of colourful beads"
               loading="lazy"
               decoding="async"
@@ -173,7 +185,8 @@
             href="https://instagram.com/"
             aria-label="Instagram photo 4"
             ><img
-              src="https://placehold.co/400x400/FFF3D6/F2B705.webp?text=%F0%9F%90%9D"
+              src="/images/insta-4.jpg"
+              onerror="this.hidden = true"
               alt="A small crochet bee keychain"
               loading="lazy"
               decoding="async"
@@ -183,7 +196,8 @@
             href="https://instagram.com/"
             aria-label="Instagram photo 5"
             ><img
-              src="https://placehold.co/400x400/F0F4F8/8DA9C4.webp?text=%F0%9F%A7%B8"
+              src="/images/insta-5.jpg"
+              onerror="this.hidden = true"
               alt="A crochet cat plushie on a shelf"
               loading="lazy"
               decoding="async"
@@ -193,7 +207,8 @@
             href="https://instagram.com/"
             aria-label="Instagram photo 6"
             ><img
-              src="https://placehold.co/400x400/FDF0F5/C48B9F.webp?text=%F0%9F%93%8C"
+              src="/images/insta-6.jpg"
+              onerror="this.hidden = true"
               alt="Beaded bracelets laid out on linen"
               loading="lazy"
               decoding="async"
@@ -201,67 +216,81 @@
         </div>
       </section>
 
-      <section class="wrap section" id="faq">
-        <div class="section__head reveal">
-          <h2>
-            <span data-doodle="chat" class="doodle text-sage-deep"></span>Little
-            questions, quick answers
-          </h2>
-          <a class="link-more" href="contact.html">Ask me anything</a>
+      <section class="home-block home-faq" id="faq">
+        <div class="floats" aria-hidden="true">
+          <span class="float float--10 text-sage-deep"
+            ><span data-doodle="flower"></span
+          ></span>
+          <span class="float float--11 text-butter-deep"
+            ><span data-doodle="sparkle"></span
+          ></span>
+          <span class="float float--12 text-pink-deep"
+            ><span data-doodle="heart"></span
+          ></span>
         </div>
-        <div class="faq-list faq-list--flush">
-          <details class="faq-item reveal">
-            <summary>How long does shipping take?</summary>
-            <div class="faq-item__body">
-              Orders are packed by hand and shipped within 3–5 days. Local
-              delivery usually lands within a week; international can take 2–3
-              weeks. You'll get a tracking link or a shipping confirmation
-              message as soon as it's on its way.
+        <div class="wrap">
+          <div class="section__head reveal">
+            <div class="section__title">
+              <h2>Little questions, quick answers</h2>
+              <p class="section__sub">Anything else? Just ask.</p>
             </div>
-          </details>
-          <details class="faq-item reveal delay-50">
-            <summary>How do I care for my crochet pieces?</summary>
-            <div class="faq-item__body">
-              Spot-clean with cool water and a drop of gentle soap, then air-dry
-              flat. Please keep plushies away from washing machines, dryers and
-              very determined pets. Bracelets can handle a splash, but take them
-              off before swimming.
-            </div>
-          </details>
-          <details class="faq-item reveal delay-100">
-            <summary>Can I order a custom piece?</summary>
-            <div class="faq-item__body">
-              Absolutely — custom orders are my favorite kind. Pick your colors,
-              the type of piece, and tell me about sizing or charms on the
-              <a href="custom.html" class="link-accent">custom order page</a>.
-              Made-to-order pieces take 1–2 weeks depending on the queue.
-            </div>
-          </details>
-          <details class="faq-item reveal delay-150">
-            <summary>Why does it say "only 1 left"?</summary>
-            <div class="faq-item__body">
-              Because it's true! Most pieces are one of a kind — once a colorway
-              sells out, it's usually gone for good. If you see something you
-              love, grab it.
-            </div>
-          </details>
-          <details class="faq-item reveal delay-200">
-            <summary>How do I pay?</summary>
-            <div class="faq-item__body">
-              Checkout currently goes through WhatsApp: place your order, and
-              we'll confirm the total and payment details in chat. eSewa and
-              card payments are on the way.
-            </div>
-          </details>
-          <details class="faq-item reveal delay-250">
-            <summary>Do you accept returns?</summary>
-            <div class="faq-item__body">
-              If a piece arrives damaged or not as described, message me within
-              7 days and I'll fix it — repair, replace or refund. Custom pieces
-              can't be returned unless there's a fault, but I'll always work
-              with you to make it right.
-            </div>
-          </details>
+            <a class="link-more" href="contact.html">Ask me anything</a>
+          </div>
+          <div class="faq-list faq-list--flush">
+            <details class="faq-item reveal">
+              <summary>How long does shipping take?</summary>
+              <div class="faq-item__body">
+                Orders are packed by hand and shipped within 3–5 days. Local
+                delivery usually lands within a week; international can take 2–3
+                weeks. You'll get a tracking link or a shipping confirmation
+                message as soon as it's on its way.
+              </div>
+            </details>
+            <details class="faq-item reveal delay-50">
+              <summary>How do I care for my crochet pieces?</summary>
+              <div class="faq-item__body">
+                Spot-clean with cool water and a drop of gentle soap, then
+                air-dry flat. Please keep plushies away from washing machines,
+                dryers and very determined pets. Bracelets can handle a splash,
+                but take them off before swimming.
+              </div>
+            </details>
+            <details class="faq-item reveal delay-100">
+              <summary>Can I order a custom piece?</summary>
+              <div class="faq-item__body">
+                Absolutely — custom orders are my favorite kind. Pick your
+                colors, the type of piece, and tell me about sizing or charms on
+                the
+                <a href="custom.html" class="link-accent">custom order page</a>.
+                Made-to-order pieces take 1–2 weeks depending on the queue.
+              </div>
+            </details>
+            <details class="faq-item reveal delay-150">
+              <summary>Why does it say "only 1 left"?</summary>
+              <div class="faq-item__body">
+                Because it's true! Most pieces are one of a kind — once a
+                colorway sells out, it's usually gone for good. If you see
+                something you love, grab it.
+              </div>
+            </details>
+            <details class="faq-item reveal delay-200">
+              <summary>How do I pay?</summary>
+              <div class="faq-item__body">
+                Checkout currently goes through WhatsApp: place your order, and
+                we'll confirm the total and payment details in chat. eSewa and
+                card payments are on the way.
+              </div>
+            </details>
+            <details class="faq-item reveal delay-250">
+              <summary>Do you accept returns?</summary>
+              <div class="faq-item__body">
+                If a piece arrives damaged or not as described, message me
+                within 7 days and I'll fix it — repair, replace or refund.
+                Custom pieces can't be returned unless there's a fault, but I'll
+                always work with you to make it right.
+              </div>
+            </details>
+          </div>
         </div>
       </section>
     </main>

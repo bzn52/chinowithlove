@@ -1,3 +1,4 @@
+import "bootstrap-icons/font/bootstrap-icons.css";
 import { BRAND } from "./config.js";
 import { loadCart, cartCount, setQty, removeFromCart } from "./cart.js";
 import { hydrateDoodles } from "./doodles.js";
@@ -14,18 +15,25 @@ const esc = (s) =>
       ],
   );
 const ICONS = {
-  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H4a1 1 0 0 1-1-1z"/>',
-  shop: '<path d="M4 7h16l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H6.7a1.5 1.5 0 0 1-1.5-1.3zM4 7l2-4h12l2 4M9 11a3 3 0 0 0 6 0"/>',
-  cart: '<path d="M3 4h2l2.5 12.5a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L21 8H6"/><circle cx="9.5" cy="20.5" r="1.4"/><circle cx="17.5" cy="20.5" r="1.4"/>',
-  chat: '<path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L4 21l1.6-4.3A8.5 8.5 0 1 1 21 12z"/>',
+  home: "house-heart",
+  shop: "shop",
+  cart: "bag-heart",
+  chat: "chat-heart",
 };
 function icon(name) {
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+  return `<i class="bi bi-${ICONS[name] || "circle"}" aria-hidden="true"></i>`;
 }
 export function renderChrome() {
-  const path = location.pathname.split("/").pop() || "index.html";
-  const is = (f) => (path === f ? ' aria-current="page"' : "");
-  const openCart = path === "checkout.html" ? "" : " data-open-cart";
+  const page =
+    location.pathname
+      .split("/")
+      .filter(Boolean)
+      .pop()
+      ?.replace(/\.html$/, "") || "index";
+  const section = page === "product" ? "shop" : page;
+  const is = (f) =>
+    section === f.replace(/\.html$/, "") ? ' aria-current="page"' : "";
+  const openCart = page === "checkout" ? "" : " data-open-cart";
 
   const header = document.createElement("header");
   header.className = "topbar";
@@ -36,7 +44,7 @@ export function renderChrome() {
         <span data-brand>${BRAND_HTML}</span>
       </a>
       <nav class="nav-desktop" aria-label="Main">
-        <a href="index.html"${is("index.html") || is("")}>Home</a>
+        <a href="index.html"${is("index.html")}>Home</a>
         <a href="shop.html"${is("shop.html")}>Shop</a>
         <a href="custom.html"${is("custom.html")}>Custom orders</a>
         <a href="about.html"${is("about.html")}>About</a>
@@ -54,7 +62,7 @@ export function renderChrome() {
   tabs.className = "tabbar";
   tabs.setAttribute("aria-label", "Main");
   tabs.innerHTML = `
-    <a href="index.html"${is("index.html") || is("")}>${icon("home")}Home</a>
+    <a href="index.html"${is("index.html")}>${icon("home")}Home</a>
     <a href="shop.html"${is("shop.html")}>${icon("shop")}Shop</a>
     <a href="checkout.html"${is("checkout.html")}${openCart}>${icon("cart")}Cart<span class="cart-badge" data-cart-badge aria-hidden="true"></span></a>
     <a href="contact.html"${is("contact.html")}>${icon("chat")}Contact</a>`;
@@ -115,35 +123,57 @@ export function productCard(p, { delay = 0, eager = false } = {}) {
 export function renderFooter() {
   const f = document.createElement("footer");
   f.className = "footer";
+  const ig = `https://instagram.com/${BRAND.INSTAGRAM_HANDLE}`;
+  const tt = `https://www.tiktok.com/@${BRAND.TIKTOK_HANDLE}`;
+  const wa = `https://wa.me/${BRAND.WHATSAPP_NUMBER}`;
   f.innerHTML = `
     <div class="wrap footer__grid">
-      <div>
+      <div class="footer__about">
         <a class="brand mb-12" href="index.html">
           <img class="brand__mark" src="/logo.png" alt="" width="44" height="44" decoding="async">
-          <span data-brand>${BRAND_HTML}</span>
+          <span>${BRAND_HTML}</span>
         </a>
-        <p data-tagline class="footer__tagline">${BRAND.TAGLINE}</p>
+        <p class="footer__tagline">${esc(BRAND.TAGLINE)}</p>
+        <div class="footer__social">
+          <a href="${ig}" rel="noopener" target="_blank" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+          <a href="${tt}" rel="noopener" target="_blank" aria-label="TikTok"><i class="bi bi-tiktok" aria-hidden="true"></i></a>
+          <a href="${wa}" rel="noopener" target="_blank" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+        </div>
       </div>
-      <div>
+      <nav aria-label="Shop">
         <h4>Shop</h4>
         <ul>
+          <li><a href="shop.html">All pieces</a></li>
           <li><a href="shop.html?cat=crochet">Crochet</a></li>
           <li><a href="shop.html?cat=bracelet">Bracelets</a></li>
           <li><a href="shop.html?new=1">New arrivals</a></li>
           <li><a href="custom.html">Custom orders</a></li>
         </ul>
-      </div>
-      <div>
-        <h4>Say hi</h4>
+      </nav>
+      <nav aria-label="Help">
+        <h4>Help</h4>
         <ul>
-          <li><a href="contact.html">Contact</a></li>
+          <li><a href="policies.html#shipping">Shipping</a></li>
+          <li><a href="policies.html#returns">Returns</a></li>
+          <li><a href="policies.html#privacy">Privacy</a></li>
           <li><a href="index.html#faq">FAQ</a></li>
-          <li><a href="about.html">About</a></li>
-          <li><a data-ig-link href="https://instagram.com/" rel="noopener" target="_blank">Instagram</a></li>
+          <li><a href="contact.html">Contact</a></li>
         </ul>
-      </div>
+      </nav>
+      <nav aria-label="About">
+        <h4>About</h4>
+        <ul>
+          <li><a href="about.html">Our story</a></li>
+          <li><a href="${ig}" rel="noopener" target="_blank">Instagram</a></li>
+          <li><a href="${tt}" rel="noopener" target="_blank">TikTok</a></li>
+          <li><a href="${wa}" rel="noopener" target="_blank">WhatsApp</a></li>
+        </ul>
+      </nav>
     </div>
-    <div class="wrap footer__note">© <span data-brand>${BRAND_HTML}</span> · Made slowly, made with love</div>`;
+    <div class="wrap footer__bottom">
+      <span>© ${new Date().getFullYear()} ${BRAND_HTML}. Made slowly, made with love.</span>
+      <a href="#main" class="footer__top"><i class="bi bi-arrow-up" aria-hidden="true"></i> Back to top</a>
+    </div>`;
   document.body.appendChild(f);
 }
 
@@ -260,7 +290,7 @@ export function renderCartDrawer() {
     <div class="drawer__head">
       <h2>Your basket</h2>
       <button class="icon-btn" type="button" data-close-drawer aria-label="Close basket">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
       </button>
     </div>
     <div class="drawer__body" data-cart-lines></div>
@@ -280,7 +310,7 @@ export function renderCartDrawer() {
   const isOpen = () => drawer.classList.contains("is-open");
 
   const emptyHtml = `<div class="empty">
-    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="24" cy="24" r="16"/><path d="M18 24h12"/></svg>
+    <i class="bi bi-bag-x" aria-hidden="true"></i>
     <p>Your basket is empty — let's fix that!</p>
     <a class="btn btn--primary mt-16" href="shop.html">Browse the shop</a>
   </div>`;

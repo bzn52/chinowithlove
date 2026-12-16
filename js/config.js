@@ -3,6 +3,7 @@ export const BRAND = {
   TAGLINE: "Art in every thread, Love in every detail",
   WHATSAPP_NUMBER: "9779767981464",
   INSTAGRAM_HANDLE: "chinowithlove",
+  TIKTOK_HANDLE: "chinowithlove",
 };
 
 export const CURRENCY = { code: "NPR", symbol: "Rs." };

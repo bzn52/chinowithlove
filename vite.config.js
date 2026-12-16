@@ -47,10 +47,21 @@ const pages = {
     description: `Questions about an order, shipping or a custom piece? Message ${NAME} on WhatsApp or Instagram.`,
     url: "/contact.html",
   },
+  "/policies.html": {
+    title: `Shipping, returns & privacy · ${NAME}`,
+    description: `How ${NAME} ships, what to do if a piece arrives damaged, and how your details are handled.`,
+    url: "/policies.html",
+  },
   "/checkout.html": {
     title: `Checkout · ${NAME}`,
     description: `Complete your ${NAME} order.`,
     url: "/checkout.html",
+    noindex: true,
+  },
+  "/404.html": {
+    title: `Page not found · ${NAME}`,
+    description: "This page could not be found.",
+    url: "/404.html",
     noindex: true,
   },
   "/admin.html": {
@@ -88,7 +99,10 @@ const schemaFor = (kind, site) => {
       name: NAME,
       description: BRAND.TAGLINE,
       ...(site ? { url: site, logo: `${site}/logo.png` } : {}),
-      sameAs: [`https://instagram.com/${BRAND.INSTAGRAM_HANDLE}`],
+      sameAs: [
+        `https://instagram.com/${BRAND.INSTAGRAM_HANDLE}`,
+        `https://www.tiktok.com/@${BRAND.TIKTOK_HANDLE}`,
+      ],
     },
     {
       "@context": "https://schema.org",
@@ -221,6 +235,8 @@ export default defineConfig(({ mode }) => {
           about: "about.html",
           contact: "contact.html",
           admin: "admin.html",
+          notfound: "404.html",
+          policies: "policies.html",
         },
       },
     },

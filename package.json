@@ -12,6 +12,7 @@
     "vite": "^5.4.2"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0"
+    "@supabase/supabase-js": "^2.120.0",
+    "bootstrap-icons": "^1.13.2"
   }
 }

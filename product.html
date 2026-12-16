@@ -3,17 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Product · {brand}</title>
-    <meta
-      name="description"
-      content="Handmade crochet and beaded pieces — one of a kind."
-    />
-    <meta property="og:title" content="Handmade piece · Knot &amp; Beads" />
-    <meta
-      property="og:description"
-      content="Handmade crochet and beaded pieces — one of a kind."
-    />
-    <meta property="og:type" content="product" />
+    <title>Product</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -30,10 +20,6 @@
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/styles.css" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='%23F6C6D3'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23FCE8B8'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23CFE3CE'/%3E%3C/svg%3E"
-    />
     <script type="application/ld+json" id="product-jsonld">
       {}
     </script>
@@ -267,7 +253,7 @@
 
         const soldOut = p.stock === 0;
         const materials = p.materials.length
-          ? `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M5 8l7-5 7 5M3 16l4 5h10l4-5"/></svg><span><strong>Materials:</strong> ${esc(p.materials.join(", "))}</span></li>`
+          ? `<li><i class="bi bi-box-seam" aria-hidden="true"></i><span><strong>Materials:</strong> ${esc(p.materials.join(", "))}</span></li>`
           : "";
 
         $("[data-pdp-head]").innerHTML = `
@@ -304,8 +290,8 @@
 
           <ul class="pdp__meta">
             ${materials}
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span><strong>Care:</strong> ${esc(p.care || "spot-clean gently, keep away from curious cats and washing machines")}</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10h18M3 6h18v12H3zM7 22v-2M17 22v-2"/></svg><span><strong>Shipping:</strong> see the <a href="index.html#faq" class="link-accent">FAQ</a> — usually ships in 3–5 days</span></li>
+            <li><i class="bi bi-droplet-half" aria-hidden="true"></i><span><strong>Care:</strong> ${esc(p.care || "spot-clean gently, keep away from curious cats and washing machines")}</span></li>
+            <li><i class="bi bi-truck" aria-hidden="true"></i><span><strong>Shipping:</strong> see the <a href="index.html#faq" class="link-accent">FAQ</a> — usually ships in 3–5 days</span></li>
           </ul>`;
 
         const bar = $("[data-sticky-bar]");

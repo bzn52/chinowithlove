@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Policies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+      media="print"
+      onload="this.media = 'all'"
+    />
+    <noscript
+      ><link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+    /></noscript>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main" class="wrap section">
+      <h1 class="page-title reveal">Shipping, returns &amp; privacy</h1>
+      <p class="page-sub reveal delay-60">
+        The small print, in plain words. Last updated December 2026.
+      </p>
+
+      <nav class="chip-row reveal delay-120" aria-label="On this page">
+        <a class="chip" href="#shipping">Shipping</a>
+        <a class="chip" href="#returns">Returns</a>
+        <a class="chip" href="#custom">Custom orders</a>
+        <a class="chip" href="#privacy">Privacy</a>
+      </nav>
+
+      <div class="policy">
+        <section class="policy__block reveal" id="shipping">
+          <h2>Shipping</h2>
+          <ul>
+            <li>
+              Orders are packed by hand and shipped within 3–5 days of
+              confirmation.
+            </li>
+            <li>
+              Local delivery usually arrives within a week. International orders
+              can take 2–3 weeks.
+            </li>
+            <li>
+              Shipping cost depends on where the parcel is going. I confirm it
+              with you in chat before you pay.
+            </li>
+            <li>
+              You'll get a tracking link or a shipping confirmation message as
+              soon as your order is on its way.
+            </li>
+          </ul>
+        </section>
+
+        <section class="policy__block reveal" id="returns">
+          <h2>Returns &amp; repairs</h2>
+          <ul>
+            <li>
+              If a piece arrives damaged or not as described, message me within
+              7 days of delivery.
+            </li>
+            <li>
+              I'll repair it, replace it or refund you. Please send a photo so I
+              can see what happened.
+            </li>
+            <li>
+              Because most pieces are one of a kind, a replacement depends on
+              what's in stock. A refund is always an option.
+            </li>
+            <li>
+              Normal wear and damage after delivery, such as washing a plushie
+              in a machine, isn't covered.
+            </li>
+          </ul>
+        </section>
+
+        <section class="policy__block reveal" id="custom">
+          <h2>Custom orders</h2>
+          <ul>
+            <li>
+              Made-to-order pieces take 1–2 weeks, depending on the queue.
+            </li>
+            <li>
+              I send a quote and timeline before I start. Nothing is made until
+              you agree to it.
+            </li>
+            <li>
+              Custom pieces can't be returned unless there's a fault. If
+              something isn't right, I'll work with you to fix it.
+            </li>
+          </ul>
+        </section>
+
+        <section class="policy__block reveal" id="privacy">
+          <h2>Privacy</h2>
+          <ul>
+            <li>
+              When you order or send a custom request, I collect your name,
+              phone number and delivery address, plus what you ordered or asked
+              for.
+            </li>
+            <li>
+              I use these only to confirm, pack, ship and talk to you about your
+              order. I don't sell or share them, except with the courier who
+              delivers your parcel.
+            </li>
+            <li>
+              Your details are stored securely in the shop's database, and only
+              I can see them.
+            </li>
+            <li>
+              Your basket is saved in your own browser so it's still there when
+              you come back. It never leaves your device until you place an
+              order.
+            </li>
+            <li>
+              To have your details deleted, message me on WhatsApp or Instagram.
+            </li>
+          </ul>
+        </section>
+
+        <p class="reveal">
+          Questions? <a class="link-accent" href="contact.html">Get in touch</a>
+          and I'll help.
+        </p>
+      </div>
+    </main>
+
+    <script type="module">
+      import { initChrome } from "./js/components.js";
+      import { applyBrand, initReveal } from "./js/ui.js";
+      applyBrand();
+      initChrome();
+      initReveal();
+    </script>
+  </body>
+</html>

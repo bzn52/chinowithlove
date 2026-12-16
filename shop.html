@@ -3,17 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shop · {brand}</title>
-    <meta
-      name="description"
-      content="Browse all handmade crochet keychains, flowers, plushies, bags and beaded bracelets."
-    />
-    <meta property="og:title" content="Shop · Knot &amp; Beads" />
-    <meta
-      property="og:description"
-      content="Browse all handmade crochet and beaded pieces."
-    />
-    <meta property="og:type" content="website" />
+    <title>Shop</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -30,10 +20,6 @@
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/styles.css" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='%23F6C6D3'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23FCE8B8'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23CFE3CE'/%3E%3C/svg%3E"
-    />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -57,20 +43,7 @@
             data-open-filters
             aria-controls="shop-filters"
           >
-            <svg
-              class="icon-sm"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3" />
-              <circle cx="15" cy="7" r="2" />
-              <circle cx="9" cy="12" r="2" />
-              <circle cx="15" cy="17" r="2" />
-            </svg>
+            <i class="bi bi-sliders icon-sm" aria-hidden="true"></i>
             Filters
             <span class="chip__badge" data-filter-badge hidden></span>
           </button>
@@ -84,17 +57,10 @@
             >
               <span class="dropdown__label">Sort</span>
               <strong class="dropdown__value" data-sort-value>Newest</strong>
-              <svg
-                class="dropdown__chev"
-                viewBox="0 0 12 8"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
+              <i
+                class="bi bi-chevron-down dropdown__chev"
                 aria-hidden="true"
-              >
-                <path d="M1 1l5 5 5-5" />
-              </svg>
+              ></i>
             </button>
             <ul
               class="dropdown__menu"
@@ -149,16 +115,7 @@
               data-close-filters
               aria-label="Close filters"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
             </button>
           </div>
 
