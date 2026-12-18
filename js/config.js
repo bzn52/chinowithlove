@@ -4,6 +4,7 @@ export const BRAND = {
   WHATSAPP_NUMBER: "9779767981464",
   INSTAGRAM_HANDLE: "chinowithlove",
   TIKTOK_HANDLE: "chinowithlove",
+  EMAIL: "",
 };
 
 export const CURRENCY = { code: "NPR", symbol: "Rs." };

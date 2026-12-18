@@ -65,8 +65,86 @@ export function renderChrome() {
     <a href="index.html"${is("index.html")}>${icon("home")}Home</a>
     <a href="shop.html"${is("shop.html")}>${icon("shop")}Shop</a>
     <a href="checkout.html"${is("checkout.html")}${openCart}>${icon("cart")}Cart<span class="cart-badge" data-cart-badge aria-hidden="true"></span></a>
-    <a href="contact.html"${is("contact.html")}>${icon("chat")}Contact</a>`;
+    <a href="contact.html"${is("contact.html")}>${icon("chat")}Contact</a>
+    <button type="button" data-open-menu aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-sheet"><i class="bi bi-list" aria-hidden="true"></i>Menu</button>`;
   document.body.appendChild(tabs);
+  renderMenuSheet(is);
+}
+
+function renderMenuSheet(is) {
+  const ig = `https://instagram.com/${BRAND.INSTAGRAM_HANDLE}`;
+  const tt = `https://www.tiktok.com/@${BRAND.TIKTOK_HANDLE}`;
+  const wa = `https://wa.me/${BRAND.WHATSAPP_NUMBER}`;
+  const scrim = document.createElement("div");
+  scrim.className = "drawer-scrim";
+  scrim.setAttribute("aria-hidden", "true");
+  const sheet = document.createElement("div");
+  sheet.className = "menu-sheet";
+  sheet.id = "menu-sheet";
+  sheet.setAttribute("role", "dialog");
+  sheet.setAttribute("aria-modal", "true");
+  sheet.setAttribute("aria-label", "Menu");
+  sheet.innerHTML = `
+    <div class="menu-sheet__head">
+      <strong>Menu</strong>
+      <button class="icon-btn" type="button" data-close-menu aria-label="Close menu"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+    <p class="menu-sheet__label">Browse</p>
+    <nav class="menu-sheet__links" aria-label="Browse">
+      <a href="index.html"${is("index.html")}><i class="bi bi-house-heart" aria-hidden="true"></i>Home</a>
+      <a href="shop.html"${is("shop.html")}><i class="bi bi-shop" aria-hidden="true"></i>All pieces</a>
+      <a href="shop.html?cat=crochet"><i class="bi bi-flower1" aria-hidden="true"></i>Crochet</a>
+      <a href="shop.html?cat=bracelet"><i class="bi bi-gem" aria-hidden="true"></i>Bracelets</a>
+      <a href="shop.html?new=1"><i class="bi bi-stars" aria-hidden="true"></i>New arrivals</a>
+      <a href="custom.html"${is("custom.html")}><i class="bi bi-brush" aria-hidden="true"></i>Custom orders</a>
+    </nav>
+    <p class="menu-sheet__label">Info</p>
+    <nav class="menu-sheet__links" aria-label="Info">
+      <a href="about.html"${is("about.html")}><i class="bi bi-person-heart" aria-hidden="true"></i>About</a>
+      <a href="contact.html"${is("contact.html")}><i class="bi bi-chat-heart" aria-hidden="true"></i>Contact</a>
+      <a href="index.html#faq"><i class="bi bi-question-circle" aria-hidden="true"></i>FAQ</a>
+      <a href="policies.html#shipping"><i class="bi bi-truck" aria-hidden="true"></i>Shipping</a>
+      <a href="policies.html#returns"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Returns</a>
+      <a href="policies.html#privacy"><i class="bi bi-shield-check" aria-hidden="true"></i>Privacy</a>
+    </nav>
+    <div class="menu-sheet__social">
+      <a href="${ig}" rel="noopener" target="_blank" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+      <a href="${tt}" rel="noopener" target="_blank" aria-label="TikTok"><i class="bi bi-tiktok" aria-hidden="true"></i></a>
+      <a href="${wa}" rel="noopener" target="_blank" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+      <a href="tel:+${BRAND.WHATSAPP_NUMBER}" aria-label="Call"><i class="bi bi-telephone" aria-hidden="true"></i></a>
+    </div>`;
+  document.body.append(scrim, sheet);
+
+  const openBtn = document.querySelector("[data-open-menu]");
+  const open = () => {
+    sheet.classList.add("is-open");
+    scrim.classList.add("is-open");
+    document.documentElement.classList.add("no-scroll");
+    openBtn.setAttribute("aria-expanded", "true");
+    sheet.querySelector("[data-close-menu]").focus();
+  };
+  const close = () => {
+    if (!sheet.classList.contains("is-open")) return;
+    sheet.classList.remove("is-open");
+    scrim.classList.remove("is-open");
+    document.documentElement.classList.remove("no-scroll");
+    openBtn.setAttribute("aria-expanded", "false");
+    openBtn.focus();
+  };
+  openBtn.addEventListener("click", open);
+  scrim.addEventListener("click", close);
+  sheet.querySelector("[data-close-menu]").addEventListener("click", close);
+  sheet.addEventListener("click", (e) => {
+    if (e.target.closest("a")) {
+      sheet.classList.remove("is-open");
+      scrim.classList.remove("is-open");
+      document.documentElement.classList.remove("no-scroll");
+    }
+  });
+  document.addEventListener("keydown", (e) => e.key === "Escape" && close());
+  matchMedia("(min-width: 860px)").addEventListener("change", (e) => {
+    if (e.matches) close();
+  });
 }
 
 export function updateCartBadges(bounce = false) {
@@ -129,16 +207,18 @@ export function renderFooter() {
   f.innerHTML = `
     <div class="wrap footer__grid">
       <div class="footer__about">
-        <a class="brand mb-12" href="index.html">
-          <img class="brand__mark" src="/logo.png" alt="" width="44" height="44" decoding="async">
-          <span>${BRAND_HTML}</span>
-        </a>
-        <p class="footer__tagline">${esc(BRAND.TAGLINE)}</p>
-        <div class="footer__social">
-          <a href="${ig}" rel="noopener" target="_blank" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
-          <a href="${tt}" rel="noopener" target="_blank" aria-label="TikTok"><i class="bi bi-tiktok" aria-hidden="true"></i></a>
-          <a href="${wa}" rel="noopener" target="_blank" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+        <div class="footer__brandrow">
+          <a class="brand" href="index.html">
+            <img class="brand__mark" src="/logo.png" alt="" width="44" height="44" decoding="async">
+            <span>${BRAND_HTML}</span>
+          </a>
+          <div class="footer__social">
+            <a href="${ig}" rel="noopener" target="_blank" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+            <a href="${tt}" rel="noopener" target="_blank" aria-label="TikTok"><i class="bi bi-tiktok" aria-hidden="true"></i></a>
+            <a href="${wa}" rel="noopener" target="_blank" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+          </div>
         </div>
+        <p class="footer__tagline">${esc(BRAND.TAGLINE)}</p>
       </div>
       <nav aria-label="Shop">
         <h4>Shop</h4>
@@ -157,7 +237,6 @@ export function renderFooter() {
           <li><a href="policies.html#returns">Returns</a></li>
           <li><a href="policies.html#privacy">Privacy</a></li>
           <li><a href="index.html#faq">FAQ</a></li>
-          <li><a href="contact.html">Contact</a></li>
         </ul>
       </nav>
       <nav aria-label="About">
@@ -165,8 +244,7 @@ export function renderFooter() {
         <ul>
           <li><a href="about.html">Our story</a></li>
           <li><a href="${ig}" rel="noopener" target="_blank">Instagram</a></li>
-          <li><a href="${tt}" rel="noopener" target="_blank">TikTok</a></li>
-          <li><a href="${wa}" rel="noopener" target="_blank">WhatsApp</a></li>
+          <li><a href="contact.html">Contact</a></li>
         </ul>
       </nav>
     </div>

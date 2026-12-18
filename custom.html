@@ -3,13 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Custom orders · {brand}</title>
-    <meta
-      name="description"
-      content="Request a made-to-order crochet or beaded piece — pick your colors, style and charms."
-    />
-    <meta property="og:title" content="Custom orders · Knot &amp; Beads" />
-    <meta property="og:type" content="website" />
+    <title>Custom orders</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -26,10 +20,6 @@
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/styles.css" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='%23F6C6D3'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23FCE8B8'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23CFE3CE'/%3E%3C/svg%3E"
-    />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -51,8 +41,9 @@
             id="co-name"
             name="name"
             type="text"
+            autocomplete="name"
             required
-            placeholder="Mia Crochet"
+            placeholder="Your full name"
           />
           <span class="field__err">Please tell me your name.</span>
         </div>
@@ -62,8 +53,10 @@
             id="co-contact"
             name="contact"
             type="tel"
+            autocomplete="tel"
+            inputmode="tel"
             required
-            placeholder="+1 555 010 2030"
+            placeholder="+977 98XXXXXXXX"
           />
           <span class="field__err">I need a number to send your quote to.</span>
         </div>
@@ -93,7 +86,7 @@
             id="co-details"
             name="details"
             required
-            placeholder="A bunny plushie in cream and pink for my sister's birthday, holding a tiny carrot..."
+            placeholder="Size, who it's for, any charms or special details"
           ></textarea>
           <span class="field__err"
             >A sentence or two helps me quote it right.</span
@@ -102,11 +95,13 @@
         <button class="btn btn--primary btn--lg btn--block" type="submit">
           Send request via WhatsApp
         </button>
+        <p class="msg msg--error" data-error role="alert"></p>
         <div class="form-success" data-success role="status">
           <span data-doodle="check" class="icon-ok"></span>
           <span
-            >Request ready! WhatsApp should open with your message — press send
-            and I'll get back to you with a quote.</span
+            >Request sent! WhatsApp should open with your message. Press send
+            and I'll reply with a quote. If WhatsApp didn't open, message me
+            directly and mention your request.</span
           >
         </div>
       </form>
@@ -115,7 +110,6 @@
     <script type="module">
       import { initChrome } from "./js/components.js";
       import { applyBrand, initReveal } from "./js/ui.js";
-      import { hydrateDoodles } from "./js/doodles.js";
       import { BRAND } from "./js/config.js";
       import { submitCustomRequest, friendlyError } from "./src/lib/api.js";
 
@@ -123,51 +117,69 @@
       initChrome();
       initReveal();
 
-      document
-        .querySelector("[data-custom-form]")
-        .addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const form = e.target;
-          let ok = true;
-          ["name", "contact", "details"].forEach((n) => {
-            const el = form.querySelector(`[name="${n}"]`);
-            const bad = !el.value.trim();
-            el.closest(".field").classList.toggle("has-err", bad);
-            if (bad) ok = false;
-          });
-          if (!ok) return;
+      const form = document.querySelector("[data-custom-form]");
+      const errEl = form.querySelector("[data-error]");
+      const okEl = form.querySelector("[data-success]");
 
-          const btn = form.querySelector('button[type="submit"]');
-          btn.disabled = true;
-          try {
-            // Saved to the database so the request shows in the admin panel…
-            await submitCustomRequest({
-              name: form.elements.name.value.trim(),
-              contact: form.elements.contact.value.trim(),
-              details: form.elements.details.value.trim(),
-            });
-            // …and WhatsApp opens for a quick chat
-            const msg = [
-              `Hi! I'd like to request a custom piece:`,
-              ``,
-              `Name: ${form.elements.name.value.trim()}`,
-              `Type: ${form.elements.type.value}`,
-              `Colors: ${form.elements.colors.value.trim() || "surprise me"}`,
-              ``,
-              `Details: ${form.elements.details.value.trim()}`,
-            ].join("\n");
-            window.open(
-              `https://wa.me/${BRAND.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,
-              "_blank",
-              "noopener",
-            );
-            form.querySelector("[data-success]").classList.add("is-on");
-          } catch (err) {
-            alert(friendlyError(err));
-          } finally {
-            btn.disabled = false;
-          }
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errEl.classList.remove("is-on");
+        okEl.classList.remove("is-on");
+
+        let ok = true;
+        ["name", "contact", "details"].forEach((n) => {
+          const el = form.elements[n];
+          const bad = !el.value.trim();
+          el.closest(".field").classList.toggle("has-err", bad);
+          if (bad) ok = false;
         });
+        if (!ok) return;
+
+        const name = form.elements.name.value.trim();
+        const contact = form.elements.contact.value.trim();
+        const type = form.elements.type.value;
+        const colors = form.elements.colors.value.trim();
+        const details = form.elements.details.value.trim();
+
+        const btn = form.querySelector('button[type="submit"]');
+        const label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Sending…";
+        try {
+          await submitCustomRequest({
+            name,
+            contact,
+            details: [
+              `Type: ${type}`,
+              `Colors: ${colors || "surprise me"}`,
+              "",
+              details,
+            ].join("\n"),
+          });
+          const msg = [
+            `Hi! I'd like to request a custom piece:`,
+            ``,
+            `Name: ${name}`,
+            `Type: ${type}`,
+            `Colors: ${colors || "surprise me"}`,
+            ``,
+            `Details: ${details}`,
+          ].join("\n");
+          window.open(
+            `https://wa.me/${BRAND.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,
+            "_blank",
+            "noopener",
+          );
+          okEl.classList.add("is-on");
+          form.reset();
+        } catch (err) {
+          errEl.textContent = friendlyError(err);
+          errEl.classList.add("is-on");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = label;
+        }
+      });
     </script>
   </body>
 </html>

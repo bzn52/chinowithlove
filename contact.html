@@ -65,6 +65,8 @@
         </a>
       </div>
 
+      <ul class="contact-lines reveal" data-contact-lines></ul>
+
       <section class="prose reveal prose--narrow mt-48">
         <h2 class="mb-16">Little questions, quick answers</h2>
         <p>
@@ -80,9 +82,22 @@
     <script type="module">
       import { initChrome } from "./js/components.js";
       import { applyBrand, initReveal } from "./js/ui.js";
+      import { BRAND } from "./js/config.js";
       applyBrand();
       initChrome();
       initReveal();
+
+      const digits = String(BRAND.WHATSAPP_NUMBER).replace(/\D/g, "");
+      const lines = [];
+      if (digits)
+        lines.push(
+          `<li><i class="bi bi-telephone" aria-hidden="true"></i><a href="tel:+${digits}">+${digits.slice(0, 3)} ${digits.slice(3)}</a></li>`,
+        );
+      if (BRAND.EMAIL)
+        lines.push(
+          `<li><i class="bi bi-envelope" aria-hidden="true"></i><a href="mailto:${BRAND.EMAIL}">${BRAND.EMAIL}</a></li>`,
+        );
+      document.querySelector("[data-contact-lines]").innerHTML = lines.join("");
     </script>
   </body>
 </html>

@@ -3,13 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Checkout · {brand}</title>
-    <meta
-      name="description"
-      content="Review your basket and place your order."
-    />
-    <meta property="og:title" content="Checkout · Knot &amp; Beads" />
-    <meta property="og:type" content="website" />
+    <title>Checkout</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -26,10 +20,6 @@
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/styles.css" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='%23F6C6D3'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23FCE8B8'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23CFE3CE'/%3E%3C/svg%3E"
-    />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -51,7 +41,7 @@
                 type="text"
                 autocomplete="name"
                 required
-                placeholder="Mia Crochet"
+                placeholder="Your full name"
               />
               <span class="field__err">Please tell us your name.</span>
             </div>
@@ -62,8 +52,9 @@
                 name="phone"
                 type="tel"
                 autocomplete="tel"
+                inputmode="tel"
                 required
-                placeholder="+1 555 010 2030"
+                placeholder="+977 98XXXXXXXX"
               />
               <span class="field__err"
                 >We need a phone number to confirm your order.</span
@@ -74,8 +65,9 @@
               <textarea
                 id="address"
                 name="address"
+                autocomplete="street-address"
                 required
-                placeholder="Street, number, city, postcode"
+                placeholder="Area, street, city, and a nearby landmark"
               ></textarea>
               <span class="field__err">Where should the parcel fly to?</span>
             </div>
@@ -135,6 +127,7 @@
       import { loadCart, clearCart } from "./js/cart.js";
       import { applyBrand, initReveal, money } from "./js/ui.js";
       import { PAYMENT_METHODS } from "./js/payments.js";
+      import { friendlyError } from "./src/lib/api.js";
 
       applyBrand();
       initChrome();
@@ -284,6 +277,8 @@
                 "Order placed! Check WhatsApp — the message has your order id in it.";
               okEl.classList.add("is-on");
             }
+          } catch (err) {
+            showError(friendlyError(err));
           } finally {
             submitBtn.textContent = "Place order";
             renderSummary();
