@@ -230,6 +230,8 @@ export function renderFooter() {
           </div>
         </div>
         <p class="footer__tagline">${esc(BRAND.TAGLINE)}</p>
+        <a class="footer__wa" href="${wa}" rel="noopener" target="_blank"><i class="bi bi-whatsapp" aria-hidden="true"></i>Chat with us</a>
+        <p class="footer__meta"><i class="bi bi-geo-alt" aria-hidden="true"></i>Handmade in Kathmandu, Nepal</p>
       </div>
       <nav aria-label="Shop">
         <h4>Shop</h4>
@@ -237,7 +239,7 @@ export function renderFooter() {
           <li><a href="shop.html"><i class="bi bi-bag-heart" aria-hidden="true"></i><span>All pieces</span></a></li>
           <li><a href="shop.html?cat=crochet"><i class="bi bi-flower1" aria-hidden="true"></i><span>Crochet</span></a></li>
           <li><a href="shop.html?cat=bracelet"><i class="bi bi-gem" aria-hidden="true"></i><span>Bracelets</span></a></li>
-          <li class="footer__x"><a href="shop.html?new=1">New arrivals</a></li>
+          <li class="footer__x"><a href="shop.html?new=1"><i class="bi bi-stars" aria-hidden="true"></i><span>New arrivals</span></a></li>
           <li><a href="custom.html"><i class="bi bi-scissors" aria-hidden="true"></i><span>Custom orders</span></a></li>
         </ul>
       </nav>
@@ -246,7 +248,7 @@ export function renderFooter() {
         <ul>
           <li><a href="policies.html#shipping"><i class="bi bi-truck" aria-hidden="true"></i><span>Shipping</span></a></li>
           <li><a href="policies.html#returns"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Returns</span></a></li>
-          <li class="footer__x"><a href="policies.html#privacy">Privacy</a></li>
+          <li class="footer__x"><a href="policies.html#privacy"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Privacy</span></a></li>
           <li><a href="index.html#faq"><i class="bi bi-question-circle" aria-hidden="true"></i><span>FAQ</span></a></li>
         </ul>
       </nav>
@@ -254,7 +256,7 @@ export function renderFooter() {
         <h4>About</h4>
         <ul>
           <li><a href="about.html"><i class="bi bi-heart" aria-hidden="true"></i><span>Our story</span></a></li>
-          <li class="footer__x"><a href="${ig}" rel="noopener" target="_blank">Instagram</a></li>
+          <li class="footer__x"><a href="${ig}" rel="noopener" target="_blank"><i class="bi bi-instagram" aria-hidden="true"></i><span>Instagram</span></a></li>
           <li><a href="contact.html"><i class="bi bi-chat-heart" aria-hidden="true"></i><span>Contact</span></a></li>
         </ul>
       </nav>
