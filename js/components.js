@@ -46,12 +46,22 @@ export function renderChrome() {
       </a>
       <nav class="nav-desktop" aria-label="Main">
         <a href="index.html"${is("index.html")}>Home</a>
-        <a href="shop.html"${is("shop.html")}>Shop</a>
+        <div class="nav-drop">
+          <a href="shop.html"${is("shop.html")}>Shop <i class="bi bi-chevron-down" aria-hidden="true"></i></a>
+          <div class="nav-drop__menu">
+            <a href="shop.html"><i class="bi bi-shop" aria-hidden="true"></i><span><strong>All pieces</strong><small>Browse everything</small></span></a>
+            <a href="shop.html?cat=crochet"><i class="bi bi-flower1" aria-hidden="true"></i><span><strong>Crochet</strong><small>Soft, handmade pieces</small></span></a>
+            <a href="shop.html?cat=bracelet"><i class="bi bi-gem" aria-hidden="true"></i><span><strong>Bracelets</strong><small>Beaded and strung</small></span></a>
+            <a href="shop.html?new=1"><i class="bi bi-stars" aria-hidden="true"></i><span><strong>New arrivals</strong><small>Fresh off the hook</small></span></a>
+          </div>
+        </div>
         <a href="custom.html"${is("custom.html")}>Custom orders</a>
         <a href="about.html"${is("about.html")}>About</a>
         <a href="contact.html"${is("contact.html")}>Contact</a>
       </nav>
       <div class="topbar__actions">
+        <a class="icon-btn topbar__desk" href="shop.html?focus=search" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></a>
+        <a class="topbar__wa topbar__desk" href="https://wa.me/${BRAND.WHATSAPP_NUMBER}" rel="noopener" target="_blank"><i class="bi bi-whatsapp" aria-hidden="true"></i>Chat</a>
         <a class="icon-btn" href="checkout.html" aria-label="Cart"${openCart}>${icon("cart")}
           <span class="cart-badge" data-cart-badge aria-hidden="true"></span>
         </a>

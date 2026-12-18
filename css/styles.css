@@ -3209,3 +3209,198 @@ body {
     border-color: var(--sage-deep);
   }
 }
+
+.topbar__desk {
+  display: none;
+}
+.nav-drop i,
+.nav-drop__menu i {
+  display: inline-block;
+}
+@media (min-width: 860px) {
+  .topbar {
+    background: rgba(255, 249, 242, 0.88);
+    box-shadow:
+      0 1px 0 var(--line),
+      0 6px 18px rgba(74, 59, 54, 0.04);
+  }
+  .nav-desktop {
+    gap: 4px;
+    padding: 5px;
+    border-radius: var(--r-pill);
+    background: var(--cream-deep);
+    border: 1.5px solid var(--line);
+  }
+  .nav-desktop > a,
+  .nav-drop > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    border: none;
+    border-radius: var(--r-pill);
+    font-size: 0.95rem;
+    transition:
+      background var(--t-fast),
+      color var(--t-fast),
+      box-shadow var(--t-fast);
+  }
+  .nav-desktop > a:hover,
+  .nav-drop:hover > a,
+  .nav-drop:focus-within > a {
+    background: var(--white);
+    color: var(--pink-ink);
+    border: none;
+  }
+  .nav-desktop > a[aria-current="page"],
+  .nav-drop > a[aria-current="page"] {
+    background: var(--pink-deep);
+    color: var(--white);
+    border: none;
+    box-shadow: var(--shadow-sm);
+  }
+  .nav-drop {
+    position: relative;
+  }
+  .nav-drop > a i {
+    font-size: 0.7rem;
+    transition: transform var(--t-fast);
+  }
+  .nav-drop:hover > a i,
+  .nav-drop:focus-within > a i {
+    transform: rotate(180deg);
+  }
+  .nav-drop__menu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    min-width: 270px;
+    padding: 8px;
+    margin-top: 10px;
+    border-radius: var(--r-lg);
+    background: var(--white);
+    border: 1.5px solid var(--line);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 8px);
+    transition:
+      opacity var(--t-fast),
+      transform var(--t-med) var(--ease-out),
+      visibility var(--t-fast);
+    z-index: 100;
+  }
+  .nav-drop__menu::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -12px;
+    height: 12px;
+  }
+  .nav-drop:hover .nav-drop__menu,
+  .nav-drop:focus-within .nav-drop__menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+  .nav-drop__menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: var(--r-md);
+    color: var(--ink);
+  }
+  .nav-drop__menu a:hover {
+    background: var(--cream-deep);
+    color: var(--ink);
+  }
+  .nav-drop__menu a > i {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    font-size: 1.05rem;
+  }
+  .nav-drop__menu a:nth-child(1) > i {
+    background: var(--pink);
+    color: var(--pink-ink);
+  }
+  .nav-drop__menu a:nth-child(2) > i {
+    background: var(--butter);
+    color: var(--butter-ink);
+  }
+  .nav-drop__menu a:nth-child(3) > i {
+    background: var(--lavender);
+    color: var(--lavender-ink);
+  }
+  .nav-drop__menu a:nth-child(4) > i {
+    background: var(--sage);
+    color: var(--sage-ink);
+  }
+  .nav-drop__menu span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+  .nav-drop__menu small {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-faint);
+  }
+  .topbar__desk {
+    display: inline-flex;
+  }
+  .topbar__actions {
+    gap: var(--sp-2);
+  }
+  .topbar__actions .icon-btn {
+    background: var(--cream-deep);
+    border: 1.5px solid var(--line);
+  }
+  .topbar__actions .icon-btn:hover {
+    background: var(--pink);
+    border-color: var(--pink);
+    color: var(--pink-ink);
+  }
+  .topbar__wa {
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: var(--r-pill);
+    background: var(--sage-ink);
+    color: var(--white);
+    font-weight: 800;
+    text-decoration: none;
+    transition:
+      transform var(--t-fast),
+      background var(--t-fast);
+  }
+  .topbar__wa:hover {
+    background: #33502f;
+    transform: translateY(-1px);
+  }
+}
+@media (min-width: 860px) and (max-width: 1019px) {
+  .topbar__wa {
+    padding: 0;
+    width: 44px;
+    justify-content: center;
+    font-size: 0;
+    gap: 0;
+  }
+  .topbar__wa i {
+    font-size: 1.1rem;
+  }
+  .nav-desktop > a,
+  .nav-drop > a {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+}
