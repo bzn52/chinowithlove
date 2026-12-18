@@ -109,9 +109,9 @@ function renderMenuSheet(is) {
       <a href="policies.html#privacy"><i class="bi bi-shield-check" aria-hidden="true"></i>Privacy</a>
     </nav>
     <div class="menu-sheet__social">
-      <a href="${ig}" rel="noopener" target="_blank" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i><span>Instagram</span></a>
-      <a href="${tt}" rel="noopener" target="_blank" aria-label="TikTok"><i class="bi bi-tiktok" aria-hidden="true"></i><span>TikTok</span></a>
-      <a href="${wa}" rel="noopener" target="_blank" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
+      <a href="${ig}" rel="noopener" target="_blank" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+      <a href="${tt}" rel="noopener" target="_blank" aria-label="TikTok"><i class="bi bi-tiktok" aria-hidden="true"></i></a>
+      <a href="${wa}" rel="noopener" target="_blank" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
       <a href="tel:+${BRAND.WHATSAPP_NUMBER}" aria-label="Call"><i class="bi bi-telephone" aria-hidden="true"></i></a>
     </div>`;
   document.body.append(scrim, sheet);
@@ -178,7 +178,9 @@ export function productCard(p, { delay = 0, eager = false } = {}) {
   const low = p.stock === 1;
   const oos = p.stock === 0;
   const custom = (p.badges || [])
-    .map((b) => `<span class="badge badge--${esc(b.tone)}">${esc(b.label)}</span>`)
+    .map(
+      (b) => `<span class="badge badge--${esc(b.tone)}">${esc(b.label)}</span>`,
+    )
     .join("");
   return `
   <a class="card reveal" style="--reveal-delay:${delay}ms" href="product.html?slug=${encodeURIComponent(p.slug)}" aria-label="${p.name}, ${money(p.price)}">
@@ -212,9 +214,9 @@ export function renderFooter() {
             <span>${BRAND_HTML}</span>
           </a>
           <div class="footer__social">
-            <a href="${ig}" rel="noopener" target="_blank" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i><span>Instagram</span></a>
-            <a href="${tt}" rel="noopener" target="_blank" aria-label="TikTok"><i class="bi bi-tiktok" aria-hidden="true"></i><span>TikTok</span></a>
-            <a href="${wa}" rel="noopener" target="_blank" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
+            <a href="${ig}" rel="noopener" target="_blank" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+            <a href="${tt}" rel="noopener" target="_blank" aria-label="TikTok"><i class="bi bi-tiktok" aria-hidden="true"></i></a>
+            <a href="${wa}" rel="noopener" target="_blank" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
           </div>
         </div>
         <p class="footer__tagline">${esc(BRAND.TAGLINE)}</p>
@@ -248,7 +250,7 @@ export function renderFooter() {
       </nav>
     </div>
     <div class="wrap footer__bottom">
-      <span>© ${new Date().getFullYear()} ${BRAND_HTML}. Made slowly, made with love.</span>
+      <span>© ${new Date().getFullYear()} ${BRAND_HTML}. Made with love.</span>
       <a href="#main" class="footer__top"><i class="bi bi-arrow-up" aria-hidden="true"></i> Back to top</a>
     </div>`;
   document.body.appendChild(f);
