@@ -1,4 +1,5 @@
 import "bootstrap-icons/font/bootstrap-icons.css";
+import { inject } from "@vercel/analytics";
 import { BRAND } from "./config.js";
 import { loadCart, cartCount, setQty, removeFromCart } from "./cart.js";
 import { hydrateDoodles } from "./doodles.js";
@@ -463,6 +464,7 @@ export function renderCartDrawer() {
 }
 
 export function initChrome() {
+  inject();
   renderChrome();
   renderFooter();
   renderCartDrawer();

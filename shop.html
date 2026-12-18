@@ -23,20 +23,22 @@
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <main id="main" class="wrap section">
-      <h1 class="page-title reveal">The shop</h1>
-      <p class="page-sub reveal delay-60">
-        Every piece is one of a kind — when it's gone, it's gone.
-      </p>
+    <main id="main" class="wrap section shop-main">
+      <h1 class="sr-only">Shop</h1>
 
-      <div class="toolbar shop-bar reveal delay-120">
-        <div
-          class="toolbar__row shop-bar__cats"
-          role="group"
-          aria-label="Category"
-          data-cats
-        ></div>
-        <div class="toolbar__row shop-bar__tools">
+      <div class="shop-controls">
+        <div class="shop-controls__row">
+          <div class="shop-search reveal">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input
+              type="search"
+              data-search
+              placeholder="Search pieces, colors, categories"
+              aria-label="Search pieces"
+              autocomplete="off"
+              enterkeyhint="search"
+            />
+          </div>
           <button
             class="chip shop-filter-btn"
             type="button"
@@ -47,52 +49,63 @@
             Filters
             <span class="chip__badge" data-filter-badge hidden></span>
           </button>
-          <div class="dropdown" data-sort-dd>
-            <button
-              class="chip dropdown__btn"
-              type="button"
-              aria-haspopup="listbox"
-              aria-expanded="false"
-              data-sort-btn
-            >
-              <span class="dropdown__label">Sort</span>
-              <strong class="dropdown__value" data-sort-value>Newest</strong>
-              <i
-                class="bi bi-chevron-down dropdown__chev"
-                aria-hidden="true"
-              ></i>
-            </button>
-            <ul
-              class="dropdown__menu"
-              role="listbox"
-              aria-label="Sort products"
-              data-sort-menu
-            >
-              <li
-                role="option"
-                tabindex="-1"
-                data-value="new"
-                data-short="Newest"
+        </div>
+
+        <div class="toolbar shop-bar">
+          <div
+            class="toolbar__row shop-bar__cats"
+            role="group"
+            aria-label="Category"
+            data-cats
+          ></div>
+          <div class="toolbar__row shop-bar__tools">
+            <div class="dropdown" data-sort-dd>
+              <button
+                class="chip dropdown__btn"
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                data-sort-btn
               >
-                Newest
-              </li>
-              <li
-                role="option"
-                tabindex="-1"
-                data-value="price-asc"
-                data-short="Price: low"
+                <span class="dropdown__label">Sort</span>
+                <strong class="dropdown__value" data-sort-value>Newest</strong>
+                <i
+                  class="bi bi-chevron-down dropdown__chev"
+                  aria-hidden="true"
+                ></i>
+              </button>
+              <ul
+                class="dropdown__menu"
+                role="listbox"
+                aria-label="Sort products"
+                data-sort-menu
               >
-                Price: low to high
-              </li>
-              <li
-                role="option"
-                tabindex="-1"
-                data-value="price-desc"
-                data-short="Price: high"
-              >
-                Price: high to low
-              </li>
-            </ul>
+                <li
+                  role="option"
+                  tabindex="-1"
+                  data-value="new"
+                  data-short="Newest"
+                >
+                  Newest
+                </li>
+                <li
+                  role="option"
+                  tabindex="-1"
+                  data-value="price-asc"
+                  data-short="Price: low"
+                >
+                  Price: low to high
+                </li>
+                <li
+                  role="option"
+                  tabindex="-1"
+                  data-value="price-desc"
+                  data-short="Price: high"
+                >
+                  Price: high to low
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
@@ -222,6 +235,7 @@
       const ddOptions = [...ddMenu.querySelectorAll("[role=option]")];
       const minInput = $("[data-price-min]");
       const maxInput = $("[data-price-max]");
+      const searchInput = $("[data-search]");
 
       const esc = (s) =>
         String(s).replace(
@@ -248,6 +262,7 @@
         cat: CATEGORIES.some((c) => c.id === params.get("cat"))
           ? params.get("cat")
           : "all",
+        q: (params.get("q") || "").trim(),
         colors: new Set((params.get("color") || "").split(",").filter(Boolean)),
         min: params.get("min") || "",
         max: params.get("max") || "",
@@ -293,7 +308,22 @@
           `Range ${money(Math.min(...prices))} – ${money(Math.max(...prices))}`;
       }
 
+      const catLabel = (id) =>
+        (CATEGORIES.find((c) => c.id === id) || {}).label || id;
+      const haystack = (p) =>
+        [
+          p.name,
+          catLabel(p.category),
+          p.category,
+          ...p.colors,
+          ...(p.badges || []).map((b) => b.label),
+          p.isNew ? "new" : "",
+        ]
+          .join(" ")
+          .toLowerCase();
+
       function applyFilters() {
+        const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
         let lo = toNum(state.min);
         let hi = toNum(state.max);
         if (lo !== null && hi !== null && lo > hi) [lo, hi] = [hi, lo];
@@ -301,6 +331,7 @@
         const list = all.filter(
           (p) =>
             (state.cat === "all" || p.category === state.cat) &&
+            (!terms.length || terms.every((t) => haystack(p).includes(t))) &&
             (!state.colors.size || p.colors.some((c) => state.colors.has(c))) &&
             (lo === null || p.price >= lo) &&
             (hi === null || p.price <= hi) &&
@@ -319,6 +350,7 @@
 
       function activeCount() {
         return (
+          (state.q ? 1 : 0) +
           state.colors.size +
           (state.min !== "" || state.max !== "" ? 1 : 0) +
           (state.stock !== "all" ? 1 : 0) +
@@ -327,6 +359,7 @@
       }
 
       function clearFilters() {
+        state.q = "";
         state.colors.clear();
         state.min = "";
         state.max = "";
@@ -335,6 +368,7 @@
       }
 
       function removeFilter(type, value) {
+        if (type === "search") state.q = "";
         if (type === "color") state.colors.delete(value);
         if (type === "price") state.min = state.max = "";
         if (type === "stock") state.stock = "all";
@@ -364,12 +398,15 @@
             String(o.dataset.value === state.sort),
           ),
         );
+        if (document.activeElement !== searchInput) searchInput.value = state.q;
         if (document.activeElement !== minInput) minInput.value = state.min;
         if (document.activeElement !== maxInput) maxInput.value = state.max;
       }
 
       function renderActive() {
         const tags = [];
+        if (state.q)
+          tags.push({ type: "search", value: "", label: `"${state.q}"` });
         state.colors.forEach((c) =>
           tags.push({ type: "color", value: c, label: cap(c) }),
         );
@@ -410,6 +447,7 @@
       function writeUrl() {
         const p = new URLSearchParams();
         if (state.cat !== "all") p.set("cat", state.cat);
+        if (state.q) p.set("q", state.q);
         if (state.colors.size) p.set("color", [...state.colors].join(","));
         if (state.min !== "") p.set("min", state.min);
         if (state.max !== "") p.set("max", state.max);
@@ -557,6 +595,15 @@
         "click",
         (e) => !dd.contains(e.target) && closeDd(),
       );
+
+      let searchTimer;
+      searchInput.addEventListener("input", () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          state.q = searchInput.value.trim();
+          update();
+        }, 200);
+      });
 
       let priceTimer;
       [minInput, maxInput].forEach((input) =>

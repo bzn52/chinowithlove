@@ -2,7 +2,7 @@ import { supabase } from "./supabase.js";
 import { productPlaceholder } from "./placeholder.js";
 
 const BUCKET = "product-images";
-const CACHE_KEY = "kb.catalog.v1";
+const CACHE_KEY = "kb.catalog.v2";
 const CACHE_MAX_AGE = 24 * 60 * 60 * 1000;
 
 export const isStoredPath = (path) =>
@@ -46,6 +46,12 @@ function shapeProduct(p, photos = [], colors = []) {
     images: photos.length ? photos.map((x) => x.full) : [placeholder],
     thumbs: photos.length ? photos.map((x) => x.thumb) : [placeholder],
     colors: colors.length ? colors : ["pink"],
+    badges: (Array.isArray(p.badges) ? p.badges : [])
+      .filter((b) => b && String(b.label || "").trim())
+      .map((b) => ({
+        label: String(b.label).trim(),
+        tone: String(b.tone || "pink"),
+      })),
     placeholder,
   };
 }
@@ -61,18 +67,29 @@ const colorsOf = (row) => (row.product_colors || []).map((c) => c.color_name);
 const shapeRows = (rows) =>
   (rows || []).map((p) => shapeProduct(p, photosOf(p), colorsOf(p)));
 
-const LIST_SELECT = `
-  id, name, slug, category, price, stock, is_new, is_active, created_at,
+const listSelect = (badges) => `
+  id, name, slug, category, price, stock, is_new, is_active, created_at${badges ? ", badges" : ""},
   product_images(path, sort_order),
   product_colors(color_name)
 `;
 
-const FULL_SELECT = `
+const fullSelect = (badges) => `
   id, name, slug, category, price, description, materials, care, stock,
-  is_new, is_active, created_at,
+  is_new, is_active, created_at${badges ? ", badges" : ""},
   product_images(path, sort_order),
   product_colors(color_name, hex)
 `;
+
+let hasBadges = true;
+
+async function run(build) {
+  let res = await build(hasBadges);
+  if (res.error && hasBadges && /badges/i.test(res.error.message || "")) {
+    hasBadges = false;
+    res = await build(false);
+  }
+  return res;
+}
 
 const firstPhotoOnly = (query) =>
   query
@@ -132,24 +149,26 @@ export const sameCatalog = (a, b) =>
   JSON.stringify(a.map(toCache)) === JSON.stringify(b.map(toCache));
 
 export async function getProducts({ category, color, sort = "new", q } = {}) {
-  let query = firstPhotoOnly(
-    supabase.from("products").select(LIST_SELECT).eq("is_active", true),
-  );
+  const { data, error } = await run((badges) => {
+    let query = firstPhotoOnly(
+      supabase
+        .from("products")
+        .select(listSelect(badges))
+        .eq("is_active", true),
+    );
 
-  if (category === "crochet" || category === "bracelet")
-    query = query.eq("category", category);
-  if (color) query = query.eq("product_colors.color_name", color);
-  if (q) query = query.or(`name.ilike.%${q}%,description.ilike.%${q}%`);
+    if (category === "crochet" || category === "bracelet")
+      query = query.eq("category", category);
+    if (color) query = query.eq("product_colors.color_name", color);
+    if (q) query = query.or(`name.ilike.%${q}%,description.ilike.%${q}%`);
 
-  if (sort === "price-asc") query = query.order("price", { ascending: true });
-  else if (sort === "price-desc")
-    query = query.order("price", { ascending: false });
-  else
-    query = query
+    if (sort === "price-asc") return query.order("price", { ascending: true });
+    if (sort === "price-desc")
+      return query.order("price", { ascending: false });
+    return query
       .order("is_new", { ascending: false })
       .order("created_at", { ascending: false });
-
-  const { data, error } = await query;
+  });
   if (error) throw new Error(friendlyError(error));
 
   let list = shapeRows(data);
@@ -160,12 +179,14 @@ export async function getProducts({ category, color, sort = "new", q } = {}) {
 }
 
 export async function getProductBySlug(slug) {
-  const { data, error } = await supabase
-    .from("products")
-    .select(FULL_SELECT)
-    .eq("slug", slug)
-    .eq("is_active", true)
-    .maybeSingle();
+  const { data, error } = await run((badges) =>
+    supabase
+      .from("products")
+      .select(fullSelect(badges))
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .maybeSingle(),
+  );
 
   if (error) throw new Error(friendlyError(error));
   if (!data) return null;
@@ -174,8 +195,10 @@ export async function getProductBySlug(slug) {
 
 export async function getProductsByIds(ids) {
   if (!ids.length) return [];
-  const { data, error } = await firstPhotoOnly(
-    supabase.from("products").select(LIST_SELECT).in("id", ids),
+  const { data, error } = await run((badges) =>
+    firstPhotoOnly(
+      supabase.from("products").select(listSelect(badges)).in("id", ids),
+    ),
   );
   if (error) throw new Error(friendlyError(error));
   return shapeRows(data);

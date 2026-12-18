@@ -259,7 +259,33 @@
         $("[data-pdp-head]").innerHTML = `
           <div class="card__badges card__badges--static">${badges}</div>
           <h1>${esc(p.name)}</h1>
-          <p class="pdp__price">${money(p.price)}</p>`;
+          <p class="pdp__price">${money(p.price)}</p>
+          <div class="pdp__share">
+            <span>Share</span>
+            <a class="icon-btn" href="https://wa.me/?text=${encodeURIComponent(`${p.name} · ${pageUrl}`)}" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+            <a class="icon-btn" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a>
+            <button class="icon-btn" type="button" data-share-copy aria-label="Copy link"><i class="bi bi-link-45deg" aria-hidden="true"></i></button>
+            <button class="icon-btn" type="button" data-share-native aria-label="More sharing options" hidden><i class="bi bi-share" aria-hidden="true"></i></button>
+          </div>`;
+
+        const copyBtn = $("[data-share-copy]");
+        const nativeBtn = $("[data-share-native]");
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(pageUrl);
+            toast("Link copied");
+          } catch {
+            toast("Could not copy the link");
+          }
+        });
+        if (navigator.share) {
+          nativeBtn.hidden = false;
+          nativeBtn.addEventListener("click", () =>
+            navigator
+              .share({ title: pageTitle, text: p.name, url: pageUrl })
+              .catch(() => {}),
+          );
+        }
 
         const info = $("[data-pdp-info]");
         info.innerHTML = `
