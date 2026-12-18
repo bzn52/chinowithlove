@@ -65,7 +65,7 @@ export function renderChrome() {
   tabs.innerHTML = `
     <a href="index.html"${is("index.html")}>${icon("home")}Home</a>
     <a href="shop.html"${is("shop.html")}>${icon("shop")}Shop</a>
-    <a href="checkout.html"${is("checkout.html")}${openCart}>${icon("cart")}Cart<span class="cart-badge" data-cart-badge aria-hidden="true"></span></a>
+    <a href="shop.html?focus=search"><i class="bi bi-search" aria-hidden="true"></i>Search</a>
     <a href="contact.html"${is("contact.html")}>${icon("chat")}Contact</a>
     <button type="button" data-open-menu aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-sheet"><i class="bi bi-list" aria-hidden="true"></i>Menu</button>`;
   document.body.appendChild(tabs);
