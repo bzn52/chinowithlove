@@ -23,60 +23,154 @@
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <main id="main" class="wrap section">
-      <h1 class="page-title reveal">Say hi</h1>
-      <p class="page-sub reveal delay-60">
-        Questions about an order, a custom idea, or just want to show me your
-        pet? Any of these work.
-      </p>
-
-      <div class="contact-cards">
-        <a
-          class="contact-card reveal"
-          data-wa-link
-          href="https://wa.me/"
-          rel="noopener"
-          target="_blank"
-        >
-          <span data-doodle="wa"></span>
-          <strong>WhatsApp</strong>
-          <span>Fastest way to reach me — usually replies within a day.</span>
-        </a>
-        <a
-          class="contact-card reveal delay-60"
-          data-ig-link
-          href="https://instagram.com/"
-          rel="noopener"
-          target="_blank"
-        >
-          <span data-doodle="ig"></span>
-          <strong>Instagram</strong>
-          <span
-            ><span data-ig-handle>@chinowithlove</span> — new pieces and
-            work-in-progress peeks.</span
+    <main id="main">
+      <section class="contact-hero">
+        <div class="floats" aria-hidden="true">
+          <span class="float float--1 text-pink-deep"
+            ><span data-doodle="heart"></span
+          ></span>
+          <span class="float float--2 text-butter-deep"
+            ><span data-doodle="sparkle"></span
+          ></span>
+          <span class="float float--3 text-sage-deep"
+            ><span data-doodle="flower"></span
+          ></span>
+          <span class="float float--4 text-lavender-deep"
+            ><span data-doodle="yarn"></span
+          ></span>
+          <span class="float float--5 text-pink-deep"
+            ><span data-doodle="chat"></span
+          ></span>
+        </div>
+        <div class="wrap contact-hero__inner">
+          <span class="contact-hero__eyebrow reveal"
+            ><i class="bi bi-chat-heart" aria-hidden="true"></i> Let's
+            talk</span
           >
-        </a>
-        <a class="contact-card reveal delay-120" href="custom.html">
-          <span data-doodle="hook"></span>
-          <strong>Custom orders</strong>
-          <span
-            >Want a piece in your colors? Start a made-to-order request.</span
-          >
-        </a>
-      </div>
-
-      <ul class="contact-lines reveal" data-contact-lines></ul>
-
-      <section class="prose reveal prose--narrow mt-48">
-        <h2 class="mb-16">Little questions, quick answers</h2>
-        <p>
-          Most things (shipping times, care instructions, how custom orders
-          work) are answered in the
-          <a href="index.html#faq" class="link-accent">FAQ</a>. For anything
-          else, WhatsApp really is the quickest — I'm a one-person shop, so I
-          appreciate your patience if I'm mid-stitch.
-        </p>
+          <h1 class="page-title reveal delay-60">Say hi</h1>
+          <p class="page-sub reveal delay-120">
+            Questions about an order, a custom idea, or just want to show me
+            your pet? Any of these work.
+          </p>
+          <div class="contact-hero__cta reveal delay-120">
+            <a
+              class="btn btn--primary btn--lg"
+              data-wa-link
+              href="https://wa.me/"
+              rel="noopener"
+              target="_blank"
+            >
+              <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat with us
+            </a>
+            <a class="btn btn--ghost btn--lg" href="custom.html">
+              <i class="bi bi-magic" aria-hidden="true"></i> Custom order
+            </a>
+          </div>
+        </div>
       </section>
+
+      <div class="wrap">
+        <div class="contact-cards">
+          <a
+            class="contact-card contact-card--wa reveal"
+            data-wa-link
+            href="https://wa.me/"
+            rel="noopener"
+            target="_blank"
+          >
+            <span class="contact-card__icon"
+              ><i class="bi bi-whatsapp" aria-hidden="true"></i
+            ></span>
+            <strong>WhatsApp</strong>
+            <span>Fastest way to reach me. Usually replies within a day.</span>
+            <em class="contact-card__go"
+              >Chat now <i class="bi bi-arrow-right" aria-hidden="true"></i
+            ></em>
+          </a>
+          <a
+            class="contact-card contact-card--ig reveal delay-60"
+            data-ig-link
+            href="https://instagram.com/"
+            rel="noopener"
+            target="_blank"
+          >
+            <span class="contact-card__icon"
+              ><i class="bi bi-instagram" aria-hidden="true"></i
+            ></span>
+            <strong>Instagram</strong>
+            <span
+              ><span data-ig-handle>@chinowithlove</span> for new pieces and
+              work-in-progress peeks.</span
+            >
+            <em class="contact-card__go"
+              >Follow <i class="bi bi-arrow-right" aria-hidden="true"></i
+            ></em>
+          </a>
+          <a
+            class="contact-card contact-card--tt reveal delay-120"
+            data-tt-link
+            href="https://tiktok.com/"
+            rel="noopener"
+            target="_blank"
+          >
+            <span class="contact-card__icon"
+              ><i class="bi bi-tiktok" aria-hidden="true"></i
+            ></span>
+            <strong>TikTok</strong>
+            <span>Watch pieces come together stitch by stitch.</span>
+            <em class="contact-card__go"
+              >Watch <i class="bi bi-arrow-right" aria-hidden="true"></i
+            ></em>
+          </a>
+          <a
+            class="contact-card contact-card--custom reveal delay-180"
+            href="custom.html"
+          >
+            <span class="contact-card__icon"
+              ><i class="bi bi-scissors" aria-hidden="true"></i
+            ></span>
+            <strong>Custom orders</strong>
+            <span
+              >Want a piece in your colors? Start a made-to-order request.</span
+            >
+            <em class="contact-card__go"
+              >Start a request
+              <i class="bi bi-arrow-right" aria-hidden="true"></i
+            ></em>
+          </a>
+        </div>
+
+        <ul class="contact-facts reveal">
+          <li>
+            <i class="bi bi-clock-history" aria-hidden="true"></i
+            ><span><strong>Replies</strong>Within a day</span>
+          </li>
+          <li>
+            <i class="bi bi-geo-alt" aria-hidden="true"></i
+            ><span><strong>Based in</strong>Kathmandu, Nepal</span>
+          </li>
+          <li>
+            <i class="bi bi-truck" aria-hidden="true"></i
+            ><span><strong>Delivery</strong>Across Nepal</span>
+          </li>
+          <li>
+            <i class="bi bi-heart" aria-hidden="true"></i
+            ><span><strong>Made</strong>By hand, with love</span>
+          </li>
+        </ul>
+
+        <section class="contact-note reveal">
+          <h2>Little questions, quick answers</h2>
+          <p>
+            Most things (shipping times, care instructions, how custom orders
+            work) are answered in the
+            <a href="index.html#faq" class="link-accent">FAQ</a> and our
+            <a href="policies.html" class="link-accent">policies</a>. For
+            anything else, WhatsApp really is the quickest. I'm a one-person
+            shop, so I appreciate your patience if I'm mid-stitch.
+          </p>
+        </section>
+      </div>
     </main>
 
     <script type="module">
@@ -87,6 +181,9 @@
       initChrome();
       initReveal();
 
+      const tt = document.querySelector("[data-tt-link]");
+      if (tt && BRAND.TIKTOK_HANDLE)
+        tt.href = `https://www.tiktok.com/@${BRAND.TIKTOK_HANDLE}`;
       const digits = String(BRAND.WHATSAPP_NUMBER).replace(/\D/g, "");
       const lines = [];
       if (digits)

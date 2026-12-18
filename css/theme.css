@@ -1,10 +1,10 @@
 /* ============================================================
-   ZERO — theme tokens
+   Chino with love — theme tokens
    Tweak colors / spacing / fonts here.
    ============================================================ */
 :root {
   /* Brand (see js/config.js for name/contacts) */
-  --brand-name: "Zeroth";
+  --brand-name: "Chino with love";
 
   /* Palette */
   --cream: #fff9f2;
