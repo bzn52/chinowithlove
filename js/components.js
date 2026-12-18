@@ -227,7 +227,7 @@ export function renderFooter() {
           <li><a href="shop.html">All pieces</a></li>
           <li><a href="shop.html?cat=crochet">Crochet</a></li>
           <li><a href="shop.html?cat=bracelet">Bracelets</a></li>
-          <li><a href="shop.html?new=1">New arrivals</a></li>
+          <li class="footer__x"><a href="shop.html?new=1">New arrivals</a></li>
           <li><a href="custom.html">Custom orders</a></li>
         </ul>
       </nav>
@@ -236,7 +236,7 @@ export function renderFooter() {
         <ul>
           <li><a href="policies.html#shipping">Shipping</a></li>
           <li><a href="policies.html#returns">Returns</a></li>
-          <li><a href="policies.html#privacy">Privacy</a></li>
+          <li class="footer__x"><a href="policies.html#privacy">Privacy</a></li>
           <li><a href="index.html#faq">FAQ</a></li>
         </ul>
       </nav>
@@ -244,7 +244,7 @@ export function renderFooter() {
         <h4>About</h4>
         <ul>
           <li><a href="about.html">Our story</a></li>
-          <li><a href="${ig}" rel="noopener" target="_blank">Instagram</a></li>
+          <li class="footer__x"><a href="${ig}" rel="noopener" target="_blank">Instagram</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
       </nav>
