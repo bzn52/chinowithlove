@@ -118,7 +118,7 @@ function rowHtml(p) {
     p.stock === 0
       ? '<span class="badge badge--oos">Sold out</span>'
       : p.stock === 1
-        ? '<span class="badge badge--low">Only 1 left</span>'
+        ? '<span class="badge badge--low">Low stock</span>'
         : "";
   return `<div class="product-row${p.is_active ? "" : " is-off"}" data-row="${p.id}">
     <img class="product-row__thumb" src="${esc(src)}" data-fallback="${fallback}" alt="">
@@ -852,7 +852,7 @@ export async function load(el, payload = {}) {
             ["all", "All products"],
             ["shown", "On the shop"],
             ["hidden", "Hidden"],
-            ["low", "Only 1 left"],
+            ["low", "Low stock"],
             ["out", "Sold out"],
           ]
             .map(

@@ -167,7 +167,7 @@
               <div class="segmented" role="group" aria-label="Availability">
                 <button type="button" data-stock="all">All</button>
                 <button type="button" data-stock="in">In stock</button>
-                <button type="button" data-stock="1">1 left</button>
+                <button type="button" data-stock="1">Low stock</button>
               </div>
               <button class="switch" type="button" data-new>
                 <span>New arrivals only</span>
@@ -279,11 +279,7 @@
         const items = [{ id: "all", label: "All" }, ...CATEGORIES];
         $("[data-cats]").innerHTML = items
           .map((c) => {
-            const n =
-              c.id === "all"
-                ? all.length
-                : all.filter((p) => p.category === c.id).length;
-            return `<button class="chip" type="button" data-cat="${c.id}">${c.label}<span class="chip__count">${n}</span></button>`;
+            return `<button class="chip" type="button" data-cat="${c.id}">${c.label}</button>`;
           })
           .join("");
       }
@@ -425,7 +421,7 @@
           tags.push({
             type: "stock",
             value: "",
-            label: state.stock === "in" ? "In stock" : "Only 1 left",
+            label: state.stock === "in" ? "In stock" : "Low stock",
           });
         if (state.isNew)
           tags.push({ type: "new", value: "", label: "New arrivals" });
@@ -499,7 +495,9 @@
         document.documentElement.classList.add("no-scroll");
         sheet.setAttribute("role", "dialog");
         sheet.setAttribute("aria-modal", "true");
-        sheet.querySelector(".shop-filters__close").focus();
+        sheet
+          .querySelector(".shop-filters__close")
+          .focus({ preventScroll: true });
       }
 
       function closeSheet() {

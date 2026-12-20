@@ -43,7 +43,13 @@
     </div>
 
     <script type="module">
-      import { initChrome, productCard, imgFallback } from "./js/components.js";
+      import {
+        initChrome,
+        productCard,
+        imgFallback,
+        flyToCart,
+        cartToast,
+      } from "./js/components.js";
       import { getProductBySlug, getProducts } from "./src/lib/api.js";
       import { CATEGORIES, loadColors, swatchHtml } from "./js/store.js";
       import { addToCart, loadCart } from "./js/cart.js";
@@ -241,7 +247,7 @@
 
         const badges = [
           p.isNew && '<span class="badge badge--new">New</span>',
-          p.stock === 1 && '<span class="badge badge--low">Only 1 left</span>',
+          p.stock === 1 && '<span class="badge badge--low">Low stock</span>',
           p.stock === 0 && '<span class="badge badge--oos">Sold out</span>',
           ...(p.badges || []).map(
             (b) =>
@@ -367,12 +373,15 @@
           }
           const n = Math.min(qty, room);
           addToCart(p.id, n, p.stock, chosenColor);
-          toast(
-            n < qty
-              ? `Added ${n} — that's all the stock we have`
-              : `${n > 1 ? `${n}× ` : ""}${p.name} added to your basket`,
-          );
+          if (n < qty) toast(`Added ${n}. That's all the stock we have`);
+          else
+            cartToast(
+              p.name,
+              n,
+              document.querySelector("[data-pdp-gallery] img")?.currentSrc,
+            );
           setQty(1);
+          flyToCart(document.querySelector("[data-pdp-gallery] img"));
           [stickyBtn, $("[data-add]", info)].forEach((b) => {
             b.classList.remove("is-bounce");
             void b.offsetWidth;
