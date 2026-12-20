@@ -52,28 +52,4 @@ export const PAYMENT_METHODS = [
       return true;
     },
   },
-  {
-    id: "esewa",
-    label: "eSewa / Khalti",
-    note: "Pay with your eSewa or Khalti wallet once the gateway is connected.",
-    tag: "coming soon",
-    submit(_order, els) {
-      els.error(
-        "Wallet payments are not set up yet. Please use WhatsApp checkout for now.",
-      );
-      return false;
-    },
-  },
-  {
-    id: "card",
-    label: "Pay via card",
-    note: "Pay securely with a debit or credit card once the gateway is connected.",
-    tag: "coming soon",
-    submit(_order, els) {
-      els.error(
-        "Card payments are not set up yet. Please use WhatsApp checkout for now.",
-      );
-      return false;
-    },
-  },
 ];
