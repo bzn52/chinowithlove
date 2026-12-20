@@ -89,11 +89,77 @@
             type="submit"
             data-submit
           >
-            Place order
+            Review order
           </button>
           <p data-success class="msg msg--ok" role="status"></p>
           <p data-error class="msg msg--error" role="alert"></p>
         </form>
+
+        <section class="laststep" data-last hidden>
+          <div data-last-ready>
+            <span class="laststep__icon"
+              ><i class="bi bi-whatsapp" aria-hidden="true"></i
+            ></span>
+            <h2>Last step…</h2>
+            <p class="laststep__lead">
+              Send your order message on WhatsApp so we can confirm it. Your
+              order is saved when you tap the button.
+            </p>
+            <div class="laststep__card">
+              <span class="laststep__label">Your message</span>
+              <pre data-last-msg></pre>
+              <button class="laststep__copy" type="button" data-copy>
+                <i class="bi bi-clipboard" aria-hidden="true"></i
+                ><span>Copy message</span>
+              </button>
+            </div>
+            <button
+              class="btn btn--wa btn--lg btn--block"
+              type="button"
+              data-send
+            >
+              <i class="bi bi-whatsapp" aria-hidden="true"></i
+              ><span>Send on WhatsApp</span>
+            </button>
+            <p data-last-error class="msg msg--error" role="alert"></p>
+            <div class="laststep__links">
+              <button type="button" data-edit>
+                <i class="bi bi-pencil" aria-hidden="true"></i> Edit details
+              </button>
+              <button type="button" data-to-cart>
+                <i class="bi bi-bag" aria-hidden="true"></i> Back to cart
+              </button>
+            </div>
+            <ul class="laststep__tips">
+              <li>
+                <i class="bi bi-chat-heart" aria-hidden="true"></i>We confirm
+                stock, total and delivery in chat.
+              </li>
+              <li>
+                <i class="bi bi-truck" aria-hidden="true"></i>Shipping is worked
+                out once we know your area.
+              </li>
+            </ul>
+          </div>
+          <div data-last-done hidden>
+            <span class="laststep__icon laststep__icon--done"
+              ><i class="bi bi-check-lg" aria-hidden="true"></i
+            ></span>
+            <h2>Order placed!</h2>
+            <p class="laststep__lead" data-done-text></p>
+            <a
+              class="btn btn--wa btn--lg btn--block"
+              data-again
+              href="https://wa.me/"
+              target="_blank"
+              rel="noopener"
+            >
+              <i class="bi bi-whatsapp" aria-hidden="true"></i> Open WhatsApp
+              again
+            </a>
+            <a class="laststep__more" href="shop.html">Keep shopping</a>
+          </div>
+        </section>
 
         <aside class="summary reveal delay-180">
           <h2>Order summary</h2>
@@ -126,7 +192,7 @@
       } from "./js/components.js";
       import { loadCart, clearCart } from "./js/cart.js";
       import { applyBrand, initReveal, money } from "./js/ui.js";
-      import { PAYMENT_METHODS } from "./js/payments.js";
+      import { PAYMENT_METHODS, buildMessage } from "./js/payments.js";
       import { friendlyError } from "./src/lib/api.js";
 
       applyBrand();
@@ -216,74 +282,143 @@
       document.addEventListener("cart:change", refreshSummary);
       await refreshSummary();
 
-      document
-        .querySelector("[data-checkout-form]")
-        .addEventListener("submit", async (e) => {
-          e.preventDefault();
-          errEl.classList.remove("is-on");
-          okEl.classList.remove("is-on");
-          const form = e.target;
-          let ok = true;
-          ["name", "phone", "address"].forEach((n) => {
-            const field = form.querySelector(`#${n}`).closest(".field");
-            const bad = !form.querySelector(`#${n}`).value.trim();
-            field.classList.toggle("has-err", bad);
-            if (bad) ok = false;
-          });
-          if (!ok) return;
+      const form = document.querySelector("[data-checkout-form]");
+      const last = document.querySelector("[data-last]");
+      const lastReady = document.querySelector("[data-last-ready]");
+      const lastDone = document.querySelector("[data-last-done]");
+      const lastErr = document.querySelector("[data-last-error]");
+      const sendBtn = document.querySelector("[data-send]");
+      const copyBtn = document.querySelector("[data-copy]");
+      let pending = null;
 
-          const cart = loadCart();
-          if (!cart.length) {
-            showError("Your basket is empty.");
-            return;
-          }
+      function showForm() {
+        pending = null;
+        last.hidden = true;
+        form.hidden = false;
+        lastErr.classList.remove("is-on");
+      }
 
-          const lines = cart
-            .map((l) => {
-              const p = liveById[String(l.id)];
-              return {
-                id: l.id,
-                name: p ? p.name : "Item",
-                price: p ? p.price : 0,
-                qty: Math.min(l.qty, p ? p.stock : 0),
-                color: l.color || "",
-              };
-            })
-            .filter((l) => l.qty > 0);
-          if (!lines.length) {
-            showError(
-              "Nothing in your basket is available right now — please remove those pieces to continue.",
-            );
-            return;
-          }
+      function showLast(order) {
+        pending = order;
+        document.querySelector("[data-last-msg]").textContent =
+          buildMessage(order);
+        lastErr.classList.remove("is-on");
+        lastReady.hidden = false;
+        lastDone.hidden = true;
+        form.hidden = true;
+        last.hidden = false;
+        last.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
 
-          const order = {
-            name: form.elements.name.value.trim(),
-            phone: form.elements.phone.value.trim(),
-            address: form.elements.address.value.trim(),
-            lines,
-            honeypot: form.elements.website.value,
-            subtotal: lines.reduce((s, l) => s + l.price * l.qty, 0),
-          };
+      document.querySelector("[data-edit]").addEventListener("click", () => {
+        showForm();
+        form.elements.name.focus({ preventScroll: true });
+      });
+      document.querySelector("[data-to-cart]").addEventListener("click", () => {
+        document.querySelector(".topbar [data-open-cart]")?.click();
+      });
+      document.addEventListener("cart:change", () => {
+        if (pending && !last.hidden && lastDone.hidden) showForm();
+      });
 
-          submitBtn.disabled = true;
-          submitBtn.textContent = "Placing your order…";
-          try {
-            const done = await chosenMethod.submit(order, { error: showError });
-            if (done) {
-              clearCart();
-              form.reset();
-              okEl.textContent =
-                "Order placed! Check WhatsApp — the message has your order id in it.";
-              okEl.classList.add("is-on");
-            }
-          } catch (err) {
-            showError(friendlyError(err));
-          } finally {
-            submitBtn.textContent = "Place order";
-            renderSummary();
-          }
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(buildMessage(pending));
+          copyBtn.querySelector("span").textContent = "Copied";
+          copyBtn.querySelector("i").className = "bi bi-check2";
+          setTimeout(() => {
+            copyBtn.querySelector("span").textContent = "Copy message";
+            copyBtn.querySelector("i").className = "bi bi-clipboard";
+          }, 1500);
+        } catch {}
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        errEl.classList.remove("is-on");
+        okEl.classList.remove("is-on");
+        let ok = true;
+        ["name", "phone", "address"].forEach((n) => {
+          const field = form.querySelector(`#${n}`).closest(".field");
+          const bad = !form.querySelector(`#${n}`).value.trim();
+          field.classList.toggle("has-err", bad);
+          if (bad) ok = false;
         });
+        if (!ok) return;
+
+        const cart = loadCart();
+        if (!cart.length) {
+          showError("Your basket is empty.");
+          return;
+        }
+
+        const lines = cart
+          .map((l) => {
+            const p = liveById[String(l.id)];
+            return {
+              id: l.id,
+              name: p ? p.name : "Item",
+              price: p ? p.price : 0,
+              qty: Math.min(l.qty, p ? p.stock : 0),
+              color: l.color || "",
+            };
+          })
+          .filter((l) => l.qty > 0);
+        if (!lines.length) {
+          showError(
+            "Nothing in your basket is available right now — please remove those pieces to continue.",
+          );
+          return;
+        }
+
+        showLast({
+          name: form.elements.name.value.trim(),
+          phone: form.elements.phone.value.trim(),
+          address: form.elements.address.value.trim(),
+          lines,
+          honeypot: form.elements.website.value,
+        });
+      });
+
+      sendBtn.addEventListener("click", async () => {
+        if (!pending) return;
+        lastErr.classList.remove("is-on");
+        const win = window.open("", "_blank");
+        const label = sendBtn.querySelector("span");
+        sendBtn.disabled = true;
+        label.textContent = "Saving your order…";
+        let done = null;
+        try {
+          done = await chosenMethod.submit(pending, {
+            error: (msg) => {
+              lastErr.textContent = msg;
+              lastErr.classList.add("is-on");
+            },
+            open: (url) => {
+              if (win && !win.closed) win.location.href = url;
+            },
+          });
+        } catch (err) {
+          lastErr.textContent = friendlyError(err);
+          lastErr.classList.add("is-on");
+        }
+        sendBtn.disabled = false;
+        label.textContent = "Send on WhatsApp";
+        if (!done) {
+          if (win && !win.closed) win.close();
+          return;
+        }
+        pending = null;
+        clearCart();
+        form.reset();
+        document.querySelector("[data-again]").href = done.url;
+        document.querySelector("[data-done-text]").textContent =
+          `Your order number is #${done.orderId}. If WhatsApp didn't open, tap the button below and press send.`;
+        lastReady.hidden = true;
+        lastDone.hidden = false;
+        renderSummary();
+        last.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     </script>
   </body>
 </html>

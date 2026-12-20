@@ -4,6 +4,32 @@ import { money } from "./ui.js";
 
 const BRAND_WA_NUMBER = BRAND.WHATSAPP_NUMBER;
 
+export function buildMessage(order, orderId) {
+  const lines = order.lines
+    .map(
+      (l) =>
+        `• ${l.qty}× ${l.name}${l.color ? ` (${l.color})` : ""} — ${money(l.price * l.qty)}`,
+    )
+    .join("\n");
+  const total = order.lines.reduce((s, l) => s + l.price * l.qty, 0);
+  return [
+    orderId
+      ? `Hi! I just placed order #${orderId} on your website:`
+      : `Hi! I just placed an order on your website:`,
+    ``,
+    lines,
+    ``,
+    `Total: ${money(total)}`,
+    ``,
+    `Name: ${order.name}`,
+    `Address: ${order.address}`,
+  ].join("\n");
+}
+
+export function whatsappUrl(order, orderId) {
+  return `https://wa.me/${BRAND_WA_NUMBER}?text=${encodeURIComponent(buildMessage(order, orderId))}`;
+}
+
 export const PAYMENT_METHODS = [
   {
     id: "whatsapp",
@@ -27,29 +53,9 @@ export const PAYMENT_METHODS = [
         return false;
       }
 
-      const lines = order.lines
-        .map(
-          (l) =>
-            `• ${l.qty}× ${l.name}${l.color ? ` (${l.color})` : ""} — ${money(l.price * l.qty)}`,
-        )
-        .join("\n");
-      const msg = [
-        `Hi! I just placed order #${result.orderId} on your website:`,
-        ``,
-        lines,
-        ``,
-        `Total: ${money(result.total)}`,
-        ``,
-        `Name: ${order.name}`,
-        `Phone: ${order.phone}`,
-        `Address: ${order.address}`,
-      ].join("\n");
-      window.open(
-        `https://wa.me/${BRAND_WA_NUMBER}?text=${encodeURIComponent(msg)}`,
-        "_blank",
-        "noopener",
-      );
-      return true;
+      const url = whatsappUrl(order, result.orderId);
+      els.open(url);
+      return { orderId: result.orderId, url };
     },
   },
 ];
