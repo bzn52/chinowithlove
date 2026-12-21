@@ -48,6 +48,7 @@ export const PAYMENT_METHODS = [
           honeypot: order.honeypot || "",
         });
       } catch (e) {
+        console.error(e);
         els.error(friendlyError(e));
         return false;
       }

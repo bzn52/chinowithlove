@@ -215,8 +215,23 @@ export async function placeOrder(payload) {
     p_honeypot: payload.honeypot || "",
   });
 
-  if (error) throw new Error(friendlyError(error));
+  if (error) {
+    console.error(
+      "create_order failed:",
+      error.code,
+      error.message,
+      error.details,
+      error.hint,
+    );
+    throw new Error(friendlyError(error));
+  }
   const row = Array.isArray(data) ? data[0] : data;
+  if (!row) {
+    console.error("create_order returned no row:", data);
+    throw new Error(
+      "Your order may have been saved. Please message us on WhatsApp to check.",
+    );
+  }
   return { orderId: row.order_id, total: Number(row.total) };
 }
 
