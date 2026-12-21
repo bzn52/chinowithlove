@@ -49,7 +49,7 @@ export const PAYMENT_METHODS = [
         });
       } catch (e) {
         console.error(e);
-        els.error(friendlyError(e));
+        els.error(e && e.message ? e.message : friendlyError(e));
         return false;
       }
 

@@ -290,5 +290,5 @@ export function friendlyError(error) {
   for (const [re, friendly] of map) {
     if (re.test(msg)) return friendly;
   }
-  return "Something went wrong — please try again in a moment.";
+  return `Something went wrong — please try again in a moment. [${String(msg).slice(0, 160)}]`;
 }

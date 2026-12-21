@@ -57,7 +57,9 @@
               <span class="field__err">Where should the parcel fly to?</span>
             </div>
             <div class="field">
-              <label for="notes">Note for us <span class="field__opt">(optional)</span></label>
+              <label for="notes"
+                >Note for us <span class="field__opt">(optional)</span></label
+              >
               <textarea
                 id="notes"
                 name="notes"
@@ -91,7 +93,9 @@
 
         <section class="laststep" data-last hidden>
           <div data-last-ready>
-            <span class="laststep__icon"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
+            <span class="laststep__icon"
+              ><i class="bi bi-whatsapp" aria-hidden="true"></i
+            ></span>
             <h2>Last step…</h2>
             <p class="laststep__lead">
               Send your order message on WhatsApp so we can confirm it. Your
@@ -105,7 +109,11 @@
                 ><span>Copy message</span>
               </button>
             </div>
-            <button class="btn btn--wa btn--lg btn--block" type="button" data-send>
+            <button
+              class="btn btn--wa btn--lg btn--block"
+              type="button"
+              data-send
+            >
               <i class="bi bi-whatsapp" aria-hidden="true"></i
               ><span>Send on WhatsApp</span>
             </button>
@@ -119,16 +127,31 @@
               </button>
             </div>
             <ul class="laststep__tips">
-              <li><i class="bi bi-chat-heart" aria-hidden="true"></i>We confirm stock, total and delivery in chat.</li>
-              <li><i class="bi bi-truck" aria-hidden="true"></i>Shipping is worked out once we know your area.</li>
+              <li>
+                <i class="bi bi-chat-heart" aria-hidden="true"></i>We confirm
+                stock, total and delivery in chat.
+              </li>
+              <li>
+                <i class="bi bi-truck" aria-hidden="true"></i>Shipping is worked
+                out once we know your area.
+              </li>
             </ul>
           </div>
           <div data-last-done hidden>
-            <span class="laststep__icon laststep__icon--done"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+            <span class="laststep__icon laststep__icon--done"
+              ><i class="bi bi-check-lg" aria-hidden="true"></i
+            ></span>
             <h2>Order placed!</h2>
             <p class="laststep__lead" data-done-text></p>
-            <a class="btn btn--wa btn--lg btn--block" data-again href="https://wa.me/" target="_blank" rel="noopener">
-              <i class="bi bi-whatsapp" aria-hidden="true"></i> Open WhatsApp again
+            <a
+              class="btn btn--wa btn--lg btn--block"
+              data-again
+              href="https://wa.me/"
+              target="_blank"
+              rel="noopener"
+            >
+              <i class="bi bi-whatsapp" aria-hidden="true"></i> Open WhatsApp
+              again
             </a>
             <a class="laststep__more" href="shop.html">Keep shopping</a>
           </div>
@@ -273,7 +296,8 @@
 
       function showLast(order) {
         pending = order;
-        document.querySelector("[data-last-msg]").textContent = buildMessage(order);
+        document.querySelector("[data-last-msg]").textContent =
+          buildMessage(order);
         lastErr.classList.remove("is-on");
         lastReady.hidden = false;
         lastDone.hidden = true;
@@ -372,7 +396,8 @@
             },
           });
         } catch (err) {
-          lastErr.textContent = friendlyError(err);
+          lastErr.textContent =
+            err && err.message ? err.message : friendlyError(err);
           lastErr.classList.add("is-on");
         }
         sendBtn.disabled = false;
