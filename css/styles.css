@@ -4541,3 +4541,8 @@ body {
 .laststep__tips i {
   color: var(--pink-deep);
 }
+
+.field__opt {
+  font-weight: 600;
+  color: var(--ink-faint);
+}

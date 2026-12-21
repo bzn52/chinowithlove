@@ -8,7 +8,7 @@ const preconnectPages = [
   "/shop.html",
   "/product.html",
   "/checkout.html",
-  "/admin.html",
+  "/manage-7x2k.html",
 ];
 
 const pages = {
@@ -64,10 +64,10 @@ const pages = {
     url: "/404.html",
     noindex: true,
   },
-  "/admin.html": {
+  "/manage-7x2k.html": {
     title: `Admin · ${NAME}`,
     description: `${NAME} admin.`,
-    url: "/admin.html",
+    url: "/manage-7x2k.html",
     noindex: true,
   },
 };
@@ -209,7 +209,7 @@ const crawlFiles = (env, site) => ({
     this.emitFile({
       type: "asset",
       fileName: "robots.txt",
-      source: `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /checkout\n\nSitemap: ${site}/sitemap.xml\n`,
+      source: `User-agent: *\nAllow: /\nDisallow: /checkout\n\nSitemap: ${site}/sitemap.xml\n`,
     });
   },
 });
@@ -234,7 +234,7 @@ export default defineConfig(({ mode }) => {
           custom: "custom.html",
           about: "about.html",
           contact: "contact.html",
-          admin: "admin.html",
+          admin: "manage-7x2k.html",
           notfound: "404.html",
           policies: "policies.html",
         },

@@ -102,24 +102,85 @@ supabase.auth.onAuthStateChange((_event, session) => {
   })();
 });
 
-document
-  .querySelector("[data-login-form]")
-  .addEventListener("submit", async (e) => {
-    e.preventDefault();
+const LOCK_KEY = "kb.admin.lock";
+const MAX_TRIES = 5;
+const LOCK_MS = 15 * 60 * 1000;
+const loginForm = document.querySelector("[data-login-form]");
+const loginBtn = loginForm.querySelector('button[type="submit"]');
+let lockTimer;
+
+function readLock() {
+  try {
+    return JSON.parse(localStorage.getItem(LOCK_KEY)) || { fails: 0, until: 0 };
+  } catch {
+    return { fails: 0, until: 0 };
+  }
+}
+
+function writeLock(v) {
+  try {
+    localStorage.setItem(LOCK_KEY, JSON.stringify(v));
+  } catch {}
+}
+
+function lockLeft() {
+  return Math.max(0, readLock().until - Date.now());
+}
+
+function tickLock() {
+  clearInterval(lockTimer);
+  const left = lockLeft();
+  if (!left) {
+    loginBtn.disabled = false;
     loginErr.classList.remove("is-on");
-    const email = e.target.elements.email.value.trim();
-    const password = e.target.elements.password.value;
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    if (error) {
-      loginErr.textContent = error.message.includes("Invalid login")
-        ? "Wrong email or password."
-        : "Could not sign in. Please try again.";
-      loginErr.classList.add("is-on");
-    }
-  });
+    return;
+  }
+  loginBtn.disabled = true;
+  const paint = () => {
+    const ms = lockLeft();
+    if (!ms) return tickLock();
+    const m = Math.floor(ms / 60000);
+    const sec = String(Math.floor((ms % 60000) / 1000)).padStart(2, "0");
+    loginErr.textContent = `Too many attempts. Try again in ${m}:${sec}.`;
+    loginErr.classList.add("is-on");
+  };
+  paint();
+  lockTimer = setInterval(paint, 1000);
+}
+
+tickLock();
+
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (lockLeft()) return tickLock();
+  loginErr.classList.remove("is-on");
+  const email = e.target.elements.email.value.trim();
+  const password = e.target.elements.password.value;
+  loginBtn.disabled = true;
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  loginBtn.disabled = false;
+  if (!error) {
+    writeLock({ fails: 0, until: 0 });
+    return;
+  }
+  const limited =
+    error.status === 429 || /rate limit|too many/i.test(error.message || "");
+  if (limited) {
+    writeLock({ fails: MAX_TRIES, until: Date.now() + LOCK_MS });
+    return tickLock();
+  }
+  const fails = readLock().fails + 1;
+  if (fails >= MAX_TRIES) {
+    writeLock({ fails, until: Date.now() + LOCK_MS });
+    return tickLock();
+  }
+  writeLock({ fails, until: 0 });
+  const left = MAX_TRIES - fails;
+  loginErr.textContent = error.message.includes("Invalid login")
+    ? `Wrong email or password. ${left} ${left === 1 ? "try" : "tries"} left.`
+    : "Could not sign in. Please try again.";
+  loginErr.classList.add("is-on");
+});
 
 document
   .querySelector("[data-logout]")

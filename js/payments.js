@@ -5,22 +5,23 @@ import { money } from "./ui.js";
 const BRAND_WA_NUMBER = BRAND.WHATSAPP_NUMBER;
 
 export function buildMessage(order, orderId) {
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const items = order.lines.map(
-    (l) =>
-      `${l.name}${l.color ? ` (${l.color})` : ""}${l.qty > 1 ? ` ×${l.qty}` : ""}`,
+    (l) => `• ${l.name}${l.color ? ` (${cap(l.color)})` : ""} × ${l.qty}`,
   );
-  const list =
-    items.length > 1
-      ? `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`
-      : items[0];
   const total = order.lines.reduce((s, l) => s + l.price * l.qty, 0);
   return [
-    `Hi! I want to order ${list}.`,
+    `*New Order${orderId ? ` #${orderId}` : ""}*`,
     ``,
-    `Total: ${money(total)}`,
+    ...items,
+    ``,
+    `*Total: ${money(total)}*`,
+    ``,
     `Name: ${order.name}`,
     `Address: ${order.address}`,
-    ...(orderId ? [`Order #${orderId}`] : []),
+    ...(order.notes ? [`Note: ${order.notes}`] : []),
+    ``,
+    `Please confirm. Thank you!`,
   ].join("\n");
 }
 
