@@ -23,7 +23,7 @@ const BUCKET = "product-images";
 
 const pages = {
   "/index.html": {
-    title: `Handmade Crochet & Beaded Bracelets in Nepal | ${NAME}`,
+    title: `Handmade Crochet & Bracelets in Nepal | ${NAME}`,
     description: `${NAME} is a Kathmandu-based online shop for handmade crochet and beaded bracelets. Small batches, custom orders welcome.`,
     url: "/",
     schema: "home",

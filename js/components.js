@@ -67,7 +67,7 @@ export function renderChrome() {
             <a href="shop.html"><i class="bi bi-shop" aria-hidden="true"></i><span><strong>All pieces</strong><small>Browse everything</small></span></a>
             <a href="${CAT_URL.crochet}"><i class="bi bi-flower1" aria-hidden="true"></i><span><strong>Crochet</strong><small>Soft, handmade pieces</small></span></a>
             <a href="${CAT_URL.bracelet}"><i class="bi bi-gem" aria-hidden="true"></i><span><strong>Bracelets</strong><small>Beaded and strung</small></span></a>
-            <a href="shop.html?new=1"><i class="bi bi-stars" aria-hidden="true"></i><span><strong>New arrivals</strong><small>Fresh off the hook</small></span></a>
+            <a href="${DEV ? "shop.html" : "/shop"}"><i class="bi bi-stars" aria-hidden="true"></i><span><strong>New arrivals</strong><small>Fresh off the hook</small></span></a>
           </div>
         </div>
         <a href="custom.html"${is("custom.html")}>Custom orders</a>
@@ -75,7 +75,7 @@ export function renderChrome() {
         <a href="contact.html"${is("contact.html")}>Contact</a>
       </nav>
       <div class="topbar__actions">
-        <a class="icon-btn topbar__desk" href="shop.html?focus=search" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></a>
+        <a class="icon-btn topbar__desk" href="shop.html?focus=search" rel="nofollow" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></a>
         <a class="topbar__wa topbar__desk" href="https://wa.me/${BRAND.WHATSAPP_NUMBER}" rel="noopener" target="_blank"><i class="bi bi-whatsapp" aria-hidden="true"></i>Chat</a>
         <a class="icon-btn" href="checkout.html" aria-label="Cart"${openCart}>${icon("cart")}
           <span class="cart-badge" data-cart-badge aria-hidden="true"></span>
@@ -118,7 +118,7 @@ function renderMenuSheet(is) {
     <p class="menu-sheet__label">Shop</p>
     <nav class="menu-tiles" aria-label="Shop">
       <a class="menu-tile menu-tile--pink" href="shop.html"${is("shop.html")}><i class="bi bi-shop" aria-hidden="true"></i><span>All pieces</span></a>
-      <a class="menu-tile menu-tile--sage" href="shop.html?new=1"><i class="bi bi-stars" aria-hidden="true"></i><span>New arrivals</span></a>
+      <a class="menu-tile menu-tile--sage" href="${DEV ? "shop.html" : "/shop"}"><i class="bi bi-stars" aria-hidden="true"></i><span>New arrivals</span></a>
       <a class="menu-tile menu-tile--butter" href="${CAT_URL.crochet}"><i class="bi bi-flower1" aria-hidden="true"></i><span>Crochet</span></a>
       <a class="menu-tile menu-tile--lav" href="${CAT_URL.bracelet}"><i class="bi bi-gem" aria-hidden="true"></i><span>Bracelets</span></a>
     </nav>
@@ -459,7 +459,7 @@ export function renderFooter() {
           <li><a href="shop.html"><i class="bi bi-bag-heart" aria-hidden="true"></i><span>All pieces</span></a></li>
           <li><a href="${CAT_URL.crochet}"><i class="bi bi-flower1" aria-hidden="true"></i><span>Crochet</span></a></li>
           <li><a href="${CAT_URL.bracelet}"><i class="bi bi-gem" aria-hidden="true"></i><span>Bracelets</span></a></li>
-          <li class="footer__x"><a href="shop.html?new=1"><i class="bi bi-stars" aria-hidden="true"></i><span>New arrivals</span></a></li>
+          <li class="footer__x"><a href="${DEV ? "shop.html" : "/shop"}"><i class="bi bi-stars" aria-hidden="true"></i><span>New arrivals</span></a></li>
           <li><a href="custom.html"><i class="bi bi-scissors" aria-hidden="true"></i><span>Custom orders</span></a></li>
         </ul>
       </nav>

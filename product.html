@@ -326,7 +326,10 @@
               : ""
           }
 
-          <button class="btn btn--primary btn--lg btn--block mt-24" type="button" data-add${soldOut ? " disabled" : ""}>${soldOut ? "Sold out" : "Add to cart"}</button>
+          <div class="pdp__actions mt-24">
+            <button class="btn btn--ghost btn--lg" type="button" data-add${soldOut ? " disabled" : ""}>${soldOut ? "Sold out" : "Add to cart"}</button>
+            ${soldOut ? "" : '<button class="btn btn--primary btn--lg" type="button" data-buy><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> Buy now</button>'}
+          </div>
           ${soldOut ? '<p class="pdp__note">This piece has found a home. <a class="link-accent" href="custom.html">Ask for one made just for you</a></p>' : ""}
 
           <ul class="pdp__meta">
@@ -398,6 +401,16 @@
           });
         }
 
+        function buyNow() {
+          if (soldOut) return;
+          const line = loadCart().find((l) => String(l.id) === String(p.id));
+          const room = p.stock - (line ? line.qty : 0);
+          if (room > 0)
+            addToCart(p.id, Math.min(qty, room), p.stock, chosenColor);
+          location.href = import.meta.env.DEV ? "/checkout.html" : "/checkout";
+        }
+
+        $("[data-buy]", info)?.addEventListener("click", buyNow);
         stickyBtn.addEventListener("click", add);
         $("[data-add]", info).addEventListener("click", add);
 

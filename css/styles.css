@@ -4546,3 +4546,13 @@ body {
   font-weight: 600;
   color: var(--ink-faint);
 }
+
+.pdp__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pdp__actions .btn {
+  justify-content: center;
+  white-space: nowrap;
+}
