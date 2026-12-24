@@ -574,7 +574,10 @@ const crawlFiles = (env, site) => ({
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
-  const site = (env.VITE_SITE_URL || "").replace(/\/+$/, "");
+  const site = (env.VITE_SITE_URL || "https://chinowithlove.com").replace(
+    /\/+$/,
+    "",
+  );
   return {
     plugins: [
       seo(site),
