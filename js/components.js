@@ -12,6 +12,15 @@ import { hydrateDoodles } from "./doodles.js";
 import { hydrateImages, money, toast } from "./ui.js";
 import { getProductsByIds, friendlyError } from "../src/lib/api.js";
 
+const DEV = import.meta.env.DEV;
+const CAT_URL = DEV
+  ? { crochet: "crochet.html", bracelet: "bracelets.html" }
+  : { crochet: "/crochet", bracelet: "/bracelets" };
+const productUrl = (slug) =>
+  DEV
+    ? `/product.html?slug=${encodeURIComponent(slug)}`
+    : `/product/${encodeURIComponent(slug)}`;
+
 const BRAND_HTML = BRAND.BRAND_NAME.replace(/&/g, "&amp;");
 const esc = (s) =>
   String(s).replace(
@@ -56,8 +65,8 @@ export function renderChrome() {
           <a href="shop.html"${is("shop.html")}>Shop <i class="bi bi-chevron-down" aria-hidden="true"></i></a>
           <div class="nav-drop__menu">
             <a href="shop.html"><i class="bi bi-shop" aria-hidden="true"></i><span><strong>All pieces</strong><small>Browse everything</small></span></a>
-            <a href="shop.html?cat=crochet"><i class="bi bi-flower1" aria-hidden="true"></i><span><strong>Crochet</strong><small>Soft, handmade pieces</small></span></a>
-            <a href="shop.html?cat=bracelet"><i class="bi bi-gem" aria-hidden="true"></i><span><strong>Bracelets</strong><small>Beaded and strung</small></span></a>
+            <a href="${CAT_URL.crochet}"><i class="bi bi-flower1" aria-hidden="true"></i><span><strong>Crochet</strong><small>Soft, handmade pieces</small></span></a>
+            <a href="${CAT_URL.bracelet}"><i class="bi bi-gem" aria-hidden="true"></i><span><strong>Bracelets</strong><small>Beaded and strung</small></span></a>
             <a href="shop.html?new=1"><i class="bi bi-stars" aria-hidden="true"></i><span><strong>New arrivals</strong><small>Fresh off the hook</small></span></a>
           </div>
         </div>
@@ -110,8 +119,8 @@ function renderMenuSheet(is) {
     <nav class="menu-tiles" aria-label="Shop">
       <a class="menu-tile menu-tile--pink" href="shop.html"${is("shop.html")}><i class="bi bi-shop" aria-hidden="true"></i><span>All pieces</span></a>
       <a class="menu-tile menu-tile--sage" href="shop.html?new=1"><i class="bi bi-stars" aria-hidden="true"></i><span>New arrivals</span></a>
-      <a class="menu-tile menu-tile--butter" href="shop.html?cat=crochet"><i class="bi bi-flower1" aria-hidden="true"></i><span>Crochet</span></a>
-      <a class="menu-tile menu-tile--lav" href="shop.html?cat=bracelet"><i class="bi bi-gem" aria-hidden="true"></i><span>Bracelets</span></a>
+      <a class="menu-tile menu-tile--butter" href="${CAT_URL.crochet}"><i class="bi bi-flower1" aria-hidden="true"></i><span>Crochet</span></a>
+      <a class="menu-tile menu-tile--lav" href="${CAT_URL.bracelet}"><i class="bi bi-gem" aria-hidden="true"></i><span>Bracelets</span></a>
     </nav>
     <p class="menu-sheet__label">Explore</p>
     <nav class="menu-list" aria-label="Explore">
@@ -204,7 +213,7 @@ export function productCard(p, { delay = 0, eager = false } = {}) {
     )
     .join("");
   return `
-  <a class="card reveal" style="--reveal-delay:${delay}ms" href="product.html?slug=${encodeURIComponent(p.slug)}" aria-label="${p.name}, ${money(p.price)}">
+  <a class="card reveal" style="--reveal-delay:${delay}ms" href="${productUrl(p.slug)}" aria-label="${p.name}, ${money(p.price)}">
     <div class="card__media img-shell">
       <div class="card__badges">
         ${p.isNew ? '<span class="badge badge--new">New</span>' : ""}
@@ -392,7 +401,7 @@ function initQuickAdd() {
       e.preventDefault();
       e.stopPropagation();
       if (b.dataset.multi === "1") {
-        location.href = `product.html?slug=${encodeURIComponent(b.dataset.slug)}`;
+        location.href = productUrl(b.dataset.slug);
         return;
       }
       const id = b.dataset.id;
@@ -448,8 +457,8 @@ export function renderFooter() {
         <h4>Shop</h4>
         <ul>
           <li><a href="shop.html"><i class="bi bi-bag-heart" aria-hidden="true"></i><span>All pieces</span></a></li>
-          <li><a href="shop.html?cat=crochet"><i class="bi bi-flower1" aria-hidden="true"></i><span>Crochet</span></a></li>
-          <li><a href="shop.html?cat=bracelet"><i class="bi bi-gem" aria-hidden="true"></i><span>Bracelets</span></a></li>
+          <li><a href="${CAT_URL.crochet}"><i class="bi bi-flower1" aria-hidden="true"></i><span>Crochet</span></a></li>
+          <li><a href="${CAT_URL.bracelet}"><i class="bi bi-gem" aria-hidden="true"></i><span>Bracelets</span></a></li>
           <li class="footer__x"><a href="shop.html?new=1"><i class="bi bi-stars" aria-hidden="true"></i><span>New arrivals</span></a></li>
           <li><a href="custom.html"><i class="bi bi-scissors" aria-hidden="true"></i><span>Custom orders</span></a></li>
         </ul>
@@ -705,6 +714,11 @@ export function renderCartDrawer() {
 export function initChrome() {
   if (window.__chromeReady) return;
   window.__chromeReady = true;
+  if (document.querySelector("base")) {
+    document.querySelectorAll('a[href^="#"]').forEach((a) => {
+      a.setAttribute("href", location.pathname + a.getAttribute("href"));
+    });
+  }
   inject();
   renderChrome();
   initSlidingTabs();

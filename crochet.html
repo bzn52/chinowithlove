@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+      media="print"
+      onload="this.media = 'all'"
+    />
+    <noscript
+      ><link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
+    /></noscript>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main">
+      <section class="contact-hero about-hero">
+        <div class="floats" aria-hidden="true">
+          <span class="float float--1 text-pink-deep"
+            ><span data-doodle="yarn"></span
+          ></span>
+          <span class="float float--2 text-butter-deep"
+            ><span data-doodle="sparkle"></span
+          ></span>
+          <span class="float float--3 text-lavender-deep"
+            ><span data-doodle="hook"></span
+          ></span>
+        </div>
+        <div class="wrap contact-hero__inner">
+          <span class="contact-hero__eyebrow reveal"
+            ><i class="bi bi-balloon-heart" aria-hidden="true"></i> Handmade in
+            Kathmandu</span
+          >
+          <h1 class="page-title reveal delay-60">Handmade crochet in Nepal</h1>
+          <p class="page-sub reveal delay-120">
+            Small-batch crochet pieces, made slowly by hand, one at a time.
+          </p>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <p
+          class="prose reveal"
+          style="max-width: 62ch; margin: 0 auto 1.5rem; text-align: center"
+        >
+          Every crochet piece here is hooked by hand in Kathmandu, Nepal. We
+          work in small batches, so each one is a little different. Want another
+          color? Custom orders are open.
+        </p>
+        <!--PRODUCT_GRID-->
+        <div class="contact-hero__cta reveal" style="margin: 2rem 0">
+          <a class="btn btn--primary btn--lg" href="/shop"
+            ><i class="bi bi-bag-heart" aria-hidden="true"></i> See
+            everything</a
+          >
+          <a class="btn btn--ghost btn--lg" href="/bracelets"
+            >Beaded bracelets</a
+          >
+          <a class="btn btn--ghost btn--lg" href="/custom"
+            ><i class="bi bi-brush" aria-hidden="true"></i> Custom order</a
+          >
+        </div>
+        <section class="faq" style="max-width: 720px; margin: 0 auto 3rem">
+          <details class="faq-item reveal">
+            <summary>Is your crochet really handmade?</summary>
+            <div class="faq-item__body">
+              Yes. Every piece is crocheted by hand in Kathmandu in small
+              batches.
+            </div>
+          </details>
+          <details class="faq-item reveal">
+            <summary>Can I order crochet in custom colors?</summary>
+            <div class="faq-item__body">
+              Yes. Tell us the colors you want on the custom order page. Custom
+              orders usually take 1 to 2 weeks.
+            </div>
+          </details>
+          <details class="faq-item reveal">
+            <summary>How do I care for crochet pieces?</summary>
+            <div class="faq-item__body">
+              Spot-clean with cool water and gentle soap, then air-dry flat.
+            </div>
+          </details>
+        </section>
+      </div>
+    </main>
+
+    <script type="module">
+      import { initChrome } from "./js/components.js";
+      import { applyBrand, initReveal, hydrateImages } from "./js/ui.js";
+      applyBrand();
+      initChrome();
+      hydrateImages();
+      initReveal();
+    </script>
+  </body>
+</html>
